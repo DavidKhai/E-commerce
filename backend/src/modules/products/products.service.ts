@@ -16,6 +16,7 @@ export function toProductDto(p: {
   image: string | null;
   stock: number;
   status: string;
+  isSaleDay: boolean;
   categoryId: string;
   createdAt: Date;
   updatedAt: Date;
@@ -39,6 +40,7 @@ export function toProductDto(p: {
     stock: p.stock,
     isActive: p.status === 'ACTIVE',
     status: p.status,
+    isSaleDay: p.isSaleDay,
     categoryId: p.categoryId,
     category: p.category ?? undefined,
     createdAt: p.createdAt,
@@ -54,7 +56,10 @@ export class ProductsService {
     const page = query.page ?? 1;
     const limit = Math.min(query.limit ?? 20, 100);
     const where: Prisma.ProductWhereInput = {};
-    if (onlyActive) where.status = 'ACTIVE';
+    if (onlyActive) {
+      where.status = 'ACTIVE';
+      where.category = { status: true };
+    }
     if (query.categoryId) where.categoryId = query.categoryId;
     if (query.minPrice != null || query.maxPrice != null) {
       where.price = {
@@ -68,6 +73,8 @@ export class ProductsService {
         { sku: { contains: query.search } },
       ];
     }
+    if (query.isSaleDay != null) where.isSaleDay = query.isSaleDay;
+    if (query.sort === 'bestselling') return this.findBestselling(query, where);
     const orderBy: Prisma.ProductOrderByWithRelationInput =
       query.sort === 'price_asc'
         ? { price: 'asc' }
@@ -90,12 +97,59 @@ export class ProductsService {
     };
   }
 
+  /**
+   * Top san pham ban chay: xep theo tong so luong da ban (tru don CANCELLED).
+   * Thieu hang thi bu bang san pham moi nhat cho du limit.
+   */
+  private async findBestselling(query: ListProductsQuery, where: Prisma.ProductWhereInput) {
+    const page = query.page ?? 1;
+    const limit = Math.min(query.limit ?? 20, 100);
+    const ranked = await this.prisma.orderItem.groupBy({
+      by: ['productId'],
+      where: { productId: { not: null }, order: { status: { not: 'CANCELLED' } } },
+      _sum: { quantity: true },
+      orderBy: { _sum: { quantity: 'desc' } },
+      take: page * limit,
+    });
+    const rankedIds = ranked.map((r) => r.productId).filter((id): id is string => !!id);
+    const rows = rankedIds.length
+      ? await this.prisma.product.findMany({
+          where: { ...where, id: { in: rankedIds } },
+          include: { category: { select: { id: true, name: true, slug: true } } },
+        })
+      : [];
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const ordered = rankedIds.map((id) => byId.get(id)).filter((r) => r !== undefined);
+    if (ordered.length < limit) {
+      const extraWhere: Prisma.ProductWhereInput = rankedIds.length
+        ? { ...where, id: { notIn: rankedIds } }
+        : where;
+      const extra = await this.prisma.product.findMany({
+        where: extraWhere,
+        include: { category: { select: { id: true, name: true, slug: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: limit - ordered.length,
+      });
+      ordered.push(...extra);
+    }
+    const [total, paged] = [
+      await this.prisma.product.count({ where }),
+      ordered.slice((page - 1) * limit, page * limit),
+    ];
+    return {
+      data: paged.map(toProductDto),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
   async findOne(idOrSlug: string) {
     const product = await this.prisma.product.findFirst({
       where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
-      include: { category: { select: { id: true, name: true, slug: true } } },
+      include: { category: { select: { id: true, name: true, slug: true, status: true } } },
     });
-    if (!product || product.status !== 'ACTIVE') throw new NotFoundException('Khong tim thay san pham.');
+    if (!product || product.status !== 'ACTIVE' || product.category?.status === false) {
+      throw new NotFoundException('Khong tim thay san pham.');
+    }
     return toProductDto(product);
   }
 

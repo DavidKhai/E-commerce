@@ -7,8 +7,8 @@ import { EmptyStateComponent } from '../../shared/components/empty-state.compone
   standalone: true,
   imports: [RouterLink, EmptyStateComponent],
   template: `
-    <app-empty-state icon="search_off" message="Trang bạn tìm không tồn tại.">
-      <a routerLink="/home">Về trang chủ</a>
+    <app-empty-state icon="search_off" message="The page you are looking for does not exist.">
+      <a routerLink="/home">Back to home</a>
     </app-empty-state>
   `,
 })

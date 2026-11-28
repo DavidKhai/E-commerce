@@ -25,6 +25,24 @@ export class PaymentsService {
     return this.getOwned(orderId, userId, roles).then((o) => o.payment);
   }
 
+  /** Admin: liệt kê thanh toán (lọc theo trạng thái). */
+  async findAll(query: { page?: number; limit?: number; status?: string }) {
+    const page = query.page ?? 1;
+    const limit = Math.min(query.limit ?? 20, 100);
+    const where = query.status ? { status: query.status as never } : {};
+    const [total, data] = await Promise.all([
+      this.prisma.payment.count({ where }),
+      this.prisma.payment.findMany({
+        where,
+        include: { order: { select: { id: true, orderCode: true, totalAmount: true, userId: true } } },
+        orderBy: { order: { createdAt: 'desc' } },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  }
+
   /** Webhook/confirm noi bo: chi ADMIN/STAFF duoc danh dau PAID (COD thu tien / doi soat BANKING). */
   async markPaid(orderId: string, transactionCode?: string) {
     const order = await this.prisma.order.findUnique({ where: { id: orderId }, include: { payment: true } });

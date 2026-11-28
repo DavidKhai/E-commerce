@@ -1,0 +1,612 @@
+// Design System: Admin Console — hiện đại, tối giản (Angular Material M3 + semantic tokens).
+// Quy ước: màu chữ/ý nghĩa dùng token bên dưới, KHÔNG hardcode hex trong component;
+// icon luôn đi kèm text (hoặc aria-label); tôn trọng prefers-reduced-motion.
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$theme: mat.define-theme(
+  (
+    color: (
+      theme-type: light,
+      primary: mat.$green-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: (
+      brand-family: 'Montserrat, Inter, Roboto, sans-serif',
+      plain-family: 'Montserrat, Inter, Roboto, sans-serif',
+    ),
+  )
+);
+
+/* Montserrat cuc bo (public/fonts) — dung cho toan admin. */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url('/fonts/Montserrat-ExtraLight.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: italic;
+  font-weight: 200;
+  font-display: swap;
+  src: url('/fonts/Montserrat-ExtraLightItalic.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/Montserrat-Light.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Montserrat-Italic.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/Montserrat-Bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/Montserrat-BoldItalic.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/Montserrat-ExtraBold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/Montserrat-ExtraBoldItalic.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/Montserrat-Black.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/Montserrat-BlackItalic.ttf') format('truetype');
+}
+
+:root {
+  --admin-bg: #edf1f6;
+  --admin-surface: #ffffff;
+  --admin-surface-2: #f4f6fa;
+  --admin-text: #1a2b3c;
+  --admin-muted: #5b6b7c;
+  --admin-faint: #8fa0b3;
+  --admin-border: #e2e8f0;
+  --admin-border-strong: #cbd5e1;
+  --admin-sidebar-bg: #1d2b3a;
+  --admin-sidebar-bg-2: #243646;
+  --admin-sidebar-fg: #a9b7c6;
+  --admin-sidebar-active-bg: rgba(52, 211, 153, 0.14);
+  --admin-sidebar-active-fg: #ffffff;
+  --admin-accent: #0e9f6e;
+  --admin-accent-strong: #0b7a55;
+  --admin-success-bg: #dcfce7;
+  --admin-success-fg: #166534;
+  --admin-warning-bg: #fef3c7;
+  --admin-warning-fg: #92400e;
+  --admin-danger-bg: #fee2e2;
+  --admin-danger-fg: #991b1b;
+  --admin-info-bg: #dbeafe;
+  --admin-info-fg: #1d4ed8;
+  --admin-radius: 12px;
+  --admin-radius-sm: 8px;
+  --admin-shadow: 0 1px 2px rgba(26, 43, 60, 0.05), 0 4px 16px rgba(26, 43, 60, 0.05);
+  --admin-shadow-lg: 0 12px 32px rgba(26, 43, 60, 0.12);
+  --admin-gap: 16px;
+  --admin-control-h: 44px;
+}
+
+html {
+  @include mat.all-component-themes($theme);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Montserrat', 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 18px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  margin: 6px 0 0;
+  color: var(--admin-muted);
+  font-size: 14px;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.toolbar-row .page-title {
+  margin: 0;
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 320px;
+}
+
+.card-narrow {
+  max-width: 440px;
+  margin: 48px auto;
+  padding: 8px;
+}
+
+.error-text {
+  color: var(--admin-danger-fg);
+  margin: 0;
+}
+
+.muted {
+  color: var(--admin-muted);
+}
+
+/* Buttons: mục tiêu chạm đủ lớn, bo hiện đại. */
+button[mat-raised-button],
+button[mat-flat-button],
+button[mat-stroked-button] {
+  min-height: var(--admin-control-h);
+  border-radius: 8px !important;
+}
+
+button[mat-icon-button] {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+}
+
+/* Cards: bề mặt nổi rõ trên nền, bo góc + đổ bóng nhất quán. */
+mat-card {
+  border-radius: var(--admin-radius) !important;
+  box-shadow: var(--admin-shadow) !important;
+  border: 1px solid var(--admin-border);
+  margin-bottom: 16px;
+  background: var(--admin-surface);
+}
+
+mat-card-title {
+  letter-spacing: -0.01em;
+}
+
+/* Table: header dính + hover hàng + số tabular để cột tiền không nhảy. */
+.table-card {
+  overflow: hidden;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.mat-mdc-table {
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+}
+
+.mat-mdc-header-row {
+  background: var(--admin-surface-2);
+}
+
+.mat-mdc-header-cell {
+  font-size: 14px;
+  line-height: 20px !important;
+  font-weight: 600 !important;
+  color: #0b1b38;
+  white-space: nowrap;
+}
+
+.mat-mdc-cell {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.mat-mdc-row:hover {
+  background: #f4f6fa;
+}
+
+mat-card:has(table) {
+  overflow-x: auto;
+}
+
+.price {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Breadcrumb kiểu Store: Home › Section. */
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--admin-muted);
+  margin: 2px 0 8px;
+}
+
+.crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: var(--admin-text);
+  text-decoration: underline;
+}
+
+/* Search pill + nút Add pill (giong trang Products). */
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.search-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  padding: 0 18px;
+  height: var(--admin-control-h);
+  width: min(420px, 100%);
+}
+
+.search-pill mat-icon {
+  color: var(--admin-faint);
+  flex: none;
+}
+
+.search-pill input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  color: var(--admin-text);
+}
+
+.add-btn {
+  border-radius: 999px !important;
+  padding: 0 24px;
+}
+
+/* Filter bar trong card + dropdown pill kieu popup add-product. */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--admin-border);
+  flex-wrap: wrap;
+}
+
+.fselect-wrap {
+  position: relative;
+  display: inline-flex;
+  width: 240px;
+  max-width: 100%;
+}
+
+.fselect-wrap.inline {
+  width: 170px;
+}
+
+.fselect {
+  width: 100%;
+  height: var(--admin-control-h);
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: var(--admin-surface);
+  padding: 0 44px 0 20px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--admin-text);
+  appearance: none;
+  cursor: pointer;
+}
+
+.fselect:focus {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+  border-color: var(--admin-accent);
+}
+
+.fselect-wrap > mat-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--admin-muted);
+}
+
+.result-count {
+  font-size: 13px;
+}
+
+.clear-btn {
+  color: #b42318;
+}
+
+/* Table: o du lieu + actions. */
+.product-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+  flex: none;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface-2);
+}
+
+.row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.actions-head {
+  text-align: right;
+}
+
+.act-copy {
+  color: #b45309;
+}
+
+.act-edit {
+  color: #1d4ed8;
+}
+
+.act-delete {
+  color: #b42318;
+}
+
+.act-edit-img {
+  width: 24px;
+  height: 24px;
+  display: block;
+  object-fit: contain;
+}
+
+.act-delete-img {
+  width: 16px;
+  height: 24px;
+  display: block;
+  object-fit: contain;
+}
+
+/* Status badge: luôn có chữ + tone màu (không dùng mỗi màu để truyền nghĩa). */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.badge .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.badge-success {
+  background: var(--admin-success-bg);
+  color: var(--admin-success-fg);
+  border-color: rgba(22, 101, 52, 0.18);
+}
+
+.badge-warning {
+  background: var(--admin-warning-bg);
+  color: var(--admin-warning-fg);
+  border-color: rgba(146, 64, 14, 0.18);
+}
+
+.badge-danger {
+  background: var(--admin-danger-bg);
+  color: var(--admin-danger-fg);
+  border-color: rgba(153, 27, 27, 0.18);
+}
+
+.badge-info {
+  background: var(--admin-info-bg);
+  color: var(--admin-info-fg);
+  border-color: rgba(29, 78, 216, 0.18);
+}
+
+.badge-neutral {
+  background: #f1f5f9;
+  color: var(--admin-muted);
+  border-color: var(--admin-border);
+}
+
+/* Sidebar tối: chữ đủ tương phản, mục active nổi rõ. */
+.admin-shell {
+  height: calc(100vh - 64px);
+}
+
+.admin-shell mat-sidenav {
+  width: 232px;
+  background: linear-gradient(180deg, var(--admin-sidebar-bg) 0%, var(--admin-sidebar-bg-2) 100%);
+  color: var(--admin-sidebar-fg);
+  border-right: none;
+}
+
+.admin-shell mat-nav-list {
+  padding: 12px;
+}
+
+.admin-shell .nav-section {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7d8ea0;
+  padding: 16px 12px 6px;
+}
+
+.admin-shell mat-nav-list a[mat-list-item] {
+  border-radius: 10px;
+  margin-bottom: 2px;
+  color: var(--admin-sidebar-fg);
+  min-height: 44px;
+}
+
+.admin-shell mat-nav-list a[mat-list-item] .mdc-list-item__primary-text,
+.admin-shell mat-nav-list a[mat-list-item] mat-icon {
+  color: inherit;
+}
+
+.admin-shell mat-nav-list a[mat-list-item]:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.admin-shell mat-nav-list a[mat-list-item].active {
+  background: var(--admin-sidebar-active-bg);
+  color: var(--admin-sidebar-active-fg);
+  box-shadow: inset 2px 0 0 #34d399;
+}
+
+.admin-shell mat-toolbar {
+  background: #ffffff;
+  color: var(--admin-text);
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--admin-text);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 0 0 8px 0;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+/* Focus rõ cho keyboard (không xóa focus ring). */
+:focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Dialog + paginator gọn hiện đại. */
+mat-dialog-container .mdc-dialog__surface {
+  border-radius: var(--admin-radius) !important;
+}
+
+mat-paginator {
+  border-top: 1px solid var(--admin-border);
+  border-radius: 0 0 var(--admin-radius) var(--admin-radius);
+}
+
+/* Tôn trọng người dùng cần giảm chuyển động. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .container {
+    padding: 16px 12px 28px;
+  }
+
+  .page-title {
+    font-size: 22px;
+  }
+
+  .admin-shell mat-sidenav {
+    width: 248px;
+  }
+}

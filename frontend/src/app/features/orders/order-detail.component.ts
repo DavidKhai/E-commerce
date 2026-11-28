@@ -25,18 +25,38 @@ import { ORDER_STATUS_LABEL } from './order-list.component';
   ],
   template: `
     @if (loading()) {
-      <app-loading message="Đang tải đơn hàng..." />
+      <app-loading message="Loading order..." />
     } @else if (error()) {
       <app-empty-state icon="error" [message]="error()!">
-        <a routerLink="/orders">Về danh sách</a>
+        <a routerLink="/orders">Back to list</a>
       </app-empty-state>
     } @else if (order(); as o) {
-      <nav class="muted"><a routerLink="/orders">Đơn hàng</a> / #{{ o.orderCode ?? o.id.slice(0, 8) }}</nav>
-      <h1 class="page-title">Trạng thái: {{ ORDER_STATUS_LABEL[o.status] ?? o.status }}</h1>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a routerLink="/home">Home</a>
+        <span aria-hidden="true">›</span>
+        <a routerLink="/orders">Orders</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">#{{ o.orderCode ?? o.id.slice(0, 8) }}</span>
+      </nav>
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Order #{{ o.orderCode ?? o.id.slice(0, 8) }}</h1>
+          <p class="muted status-line">Status: {{ ORDER_STATUS_LABEL[o.status] ?? o.status }}</p>
+        </div>
+        @if (o.status === 'PENDING' || o.status === 'CONFIRMED') {
+          <button mat-raised-button color="warn" class="cancel-btn" (click)="cancel(o.id)">Cancel order</button>
+        }
+      </div>
       <mat-card>
         <mat-card-content>
           @for (it of o.items; track it.id) {
-            <div class="toolbar-row">
+            <div class="toolbar-row order-item-row">
+              <img
+                class="item-thumb"
+                [src]="it.product?.image || 'https://via.placeholder.com/96x96?text=No+Image'"
+                [alt]="itemName(it)"
+                loading="lazy"
+              />
               <span>{{ itemName(it) }} × {{ it.quantity }}</span>
               <span class="spacer"></span>
               <span class="price">{{ itemTotal(it) | vnd }}</span>
@@ -44,19 +64,48 @@ import { ORDER_STATUS_LABEL } from './order-list.component';
           }
           <hr />
           <p>
-            Phí ship: <span class="price">{{ NumberRef(o.shippingFee) | vnd }}</span>
+            Shipping fee: <span class="price">{{ NumberRef(o.shippingFee) | vnd }}</span>
           </p>
           <p>
-            Tổng: <span class="price">{{ totalOf(o) | vnd }}</span>
+            Total: <span class="price">{{ totalOf(o) | vnd }}</span>
           </p>
-          <p class="muted">Thanh toán: {{ o.payment?.method }} — {{ o.paymentStatus }}</p>
-          @if (o.status === 'PENDING' || o.status === 'CONFIRMED') {
-            <button mat-button color="warn" (click)="cancel(o.id)">Hủy đơn hàng</button>
-          }
+          <p class="muted">Payment: {{ o.payment?.method }} — {{ o.paymentStatus }}</p>
         </mat-card-content>
       </mat-card>
     }
   `,
+  styles: [
+    `
+      .page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .page-head .page-title {
+        margin: 0;
+      }
+      .status-line {
+        margin: 4px 0 0;
+        font-size: 14px;
+      }
+      .cancel-btn {
+        min-width: 200px;
+      }
+      .order-item-row {
+        align-items: center;
+      }
+      .item-thumb {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 8px;
+        flex: none;
+      }
+    `,
+  ],
 })
 export class OrderDetailComponent {
   readonly ORDER_STATUS_LABEL = ORDER_STATUS_LABEL;
@@ -76,7 +125,7 @@ export class OrderDetailComponent {
   }
 
   itemName(it: Order['items'][number]): string {
-    return it.productNameSnapshot ?? it.name ?? 'Sản phẩm';
+    return it.productNameSnapshot ?? it.name ?? 'Product';
   }
 
   itemTotal(it: Order['items'][number]): number {
@@ -89,16 +138,16 @@ export class OrderDetailComponent {
 
   cancel(id: string): void {
     this.dialog
-      .open(ConfirmDialogComponent, { data: { title: 'Hủy đơn hàng', message: 'Bạn chắc chắn muốn hủy đơn này? Tồn kho sẽ được hoàn lại.' } })
+      .open(ConfirmDialogComponent, { data: { title: 'Cancel order', message: 'Are you sure you want to cancel this order? Stock will be restored.', confirmText: 'Confirm' } })
       .afterClosed()
       .subscribe((ok: boolean) => {
         if (!ok) return;
         this.orders.cancel(id).subscribe({
           next: (o) => {
             this.order.set(o);
-            this.snack.open('Đã hủy đơn hàng.', 'Đóng', { duration: 3000 });
+            this.snack.open('Order cancelled.', 'Close', { duration: 3000 });
           },
-          error: (err) => this.snack.open(err?.error?.error?.message ?? 'Hủy đơn thất bại.', 'Đóng', { duration: 3000 }),
+          error: (err) => this.snack.open(err?.error?.error?.message ?? 'Failed to cancel the order.', 'Close', { duration: 3000 }),
         });
       });
   }
@@ -111,7 +160,7 @@ export class OrderDetailComponent {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(err?.error?.error?.message ?? 'Không tìm thấy đơn hàng.');
+        this.error.set(err?.error?.error?.message ?? 'Order not found.');
         this.loading.set(false);
       },
     });

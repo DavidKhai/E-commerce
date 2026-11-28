@@ -17,6 +17,7 @@ export interface Product {
   stock: number;
   isActive: boolean;
   status?: string;
+  isSaleDay?: boolean;
   categoryId: string;
   category?: Pick<Category, 'id' | 'name' | 'slug'>;
   createdAt: string;
@@ -31,6 +32,7 @@ export interface ProductQuery {
   sort?: 'price_asc' | 'price_desc' | 'newest' | 'bestselling';
   page?: number;
   limit?: number;
+  isSaleDay?: boolean;
 }
 
 export interface CreateProductDto {

@@ -2,12 +2,14 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
+import { AuthDialogResult } from './login.component';
 
 @Component({
   selector: 'app-register',
@@ -23,14 +25,14 @@ import { CartService } from '../../core/services/cart.service';
   ],
   template: `
     <mat-card class="card-narrow">
-      <mat-card-title>Đăng ký</mat-card-title>
+      <mat-card-title>Sign up</mat-card-title>
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="submit()" class="form-stack">
           <mat-form-field appearance="outline">
-            <mat-label>Họ tên</mat-label>
+            <mat-label>Full name</mat-label>
             <input matInput formControlName="name" autocomplete="name" />
             @if (form.controls.name.hasError('required')) {
-              <mat-error>Họ tên bắt buộc</mat-error>
+              <mat-error>Full name is required</mat-error>
             }
           </mat-form-field>
           <mat-form-field appearance="outline">
@@ -39,7 +41,7 @@ import { CartService } from '../../core/services/cart.service';
             @if (form.controls.email.hasError('required')) {
               <mat-error>Email bắt buộc</mat-error>
             } @else if (form.controls.email.hasError('email')) {
-              <mat-error>Email không hợp lệ</mat-error>
+              <mat-error>Invalid email</mat-error>
             }
           </mat-form-field>
           <mat-form-field appearance="outline">
@@ -48,7 +50,7 @@ import { CartService } from '../../core/services/cart.service';
             @if (form.controls.password.hasError('required')) {
               <mat-error>Mật khẩu bắt buộc</mat-error>
             } @else if (form.controls.password.hasError('minlength')) {
-              <mat-error>Tối thiểu 6 ký tự</mat-error>
+              <mat-error>Minimum 6 characters</mat-error>
             }
           </mat-form-field>
           @if (error()) {
@@ -58,20 +60,50 @@ import { CartService } from '../../core/services/cart.service';
             @if (loading()) {
               <mat-spinner diameter="18" />
             } @else {
-              Đăng ký
+              Sign up
             }
           </button>
         </form>
-        <p>Đã có tài khoản? <a routerLink="/auth/login">Đăng nhập</a></p>
+        <p>
+          Already have an account?
+          @if (inDialog) {
+            <button type="button" class="switch-link" (click)="switchAuth('login')">Sign in</button>
+          } @else {
+            <a routerLink="/auth/login">Sign in</a>
+          }
+        </p>
       </mat-card-content>
     </mat-card>
   `,
+  styles: [
+    `
+      mat-card-title {
+        display: block;
+        line-height: 1.3;
+        margin-bottom: 20px;
+        text-align: center;
+        font-weight: 600;
+      }
+      .switch-link {
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        color: #1565c0;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+    `,
+  ],
 })
 export class RegisterComponent {
   private readonly auth = inject(AuthService);
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
+  private readonly dialogRef = inject(MatDialogRef<RegisterComponent, AuthDialogResult>, { optional: true });
+
+  readonly inDialog = this.dialogRef !== null;
 
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -96,13 +128,21 @@ export class RegisterComponent {
       },
       error: (err) => {
         this.loading.set(false);
-        this.error.set(err?.error?.error?.message ?? 'Đăng ký thất bại.');
+        this.error.set(err?.error?.error?.message ?? 'Sign up failed.');
       },
     });
   }
 
+  switchAuth(target: 'login' | 'register'): void {
+    this.dialogRef?.close(target);
+  }
+
   private done(): void {
     this.loading.set(false);
+    if (this.dialogRef) {
+      this.dialogRef.close(true);
+      return;
+    }
     void this.router.navigate(['/']);
   }
 }

@@ -1,0 +1,105 @@
+import { Routes } from '@angular/router';
+import { guestGuard, requireAdmin, requireLogin, requireStaff } from './core/guards/auth.guard';
+import { AuthLayoutComponent } from './layouts/auth-layout.component';
+import { ShellLayoutComponent } from './layouts/shell-layout.component';
+
+export const routes: Routes = [
+  {
+    path: 'auth',
+    component: AuthLayoutComponent,
+    canActivate: [guestGuard],
+    children: [
+      {
+        path: 'login',
+        loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent),
+        title: 'Admin login',
+      },
+      { path: '', pathMatch: 'full', redirectTo: 'login' },
+    ],
+  },
+  {
+    path: '',
+    component: ShellLayoutComponent,
+    canActivate: [requireLogin, requireStaff],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+        title: 'Dashboard',
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./features/users/users-list.component').then((m) => m.UsersListComponent),
+        canActivate: [requireAdmin],
+        title: 'User',
+      },
+      {
+        path: 'roles',
+        loadComponent: () => import('./features/roles/roles-list.component').then((m) => m.RolesListComponent),
+        canActivate: [requireAdmin],
+        title: 'Role',
+      },
+      {
+        path: 'products',
+        loadComponent: () => import('./features/products/products-list.component').then((m) => m.ProductsListComponent),
+        title: 'Product',
+      },
+      {
+        path: 'categories',
+        loadComponent: () =>
+          import('./features/categories/categories-list.component').then((m) => m.CategoriesListComponent),
+        title: 'Category',
+      },
+      {
+        path: 'orders',
+        loadComponent: () => import('./features/orders/orders-list.component').then((m) => m.OrdersListComponent),
+        title: 'Order',
+      },
+      {
+        path: 'order-items',
+        loadComponent: () =>
+          import('./features/order-items/order-items-list.component').then((m) => m.OrderItemsListComponent),
+        title: 'OrderItem',
+      },
+      {
+        path: 'payments',
+        loadComponent: () =>
+          import('./features/payments/payments-list.component').then((m) => m.PaymentsListComponent),
+        title: 'Payment',
+      },
+      {
+        path: 'addresses',
+        loadComponent: () =>
+          import('./features/addresses/addresses-list.component').then((m) => m.AddressesListComponent),
+        title: 'Address',
+      },
+      {
+        path: 'carts',
+        loadComponent: () => import('./features/carts/carts-list.component').then((m) => m.CartsListComponent),
+        title: 'Cart',
+      },
+      {
+        path: 'cart-items',
+        loadComponent: () =>
+          import('./features/cart-items/cart-items-list.component').then((m) => m.CartItemsListComponent),
+        title: 'CartItem',
+      },
+      {
+        path: 'refresh-tokens',
+        loadComponent: () =>
+          import('./features/refresh-tokens/refresh-tokens-list.component').then((m) => m.RefreshTokensListComponent),
+        canActivate: [requireAdmin],
+        title: 'RefreshToken',
+      },
+      {
+        path: 'user-roles',
+        loadComponent: () =>
+          import('./features/user-roles/user-roles-list.component').then((m) => m.UserRolesListComponent),
+        canActivate: [requireAdmin],
+        title: 'UserRole',
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];

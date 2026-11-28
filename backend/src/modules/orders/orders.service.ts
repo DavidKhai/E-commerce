@@ -126,7 +126,7 @@ export class OrdersService {
   async findOne(userId: string, roles: string[], id: string) {
     const order = await this.prisma.order.findUnique({
       where: { id },
-      include: { items: true, payment: true },
+      include: { items: { include: { product: { select: { image: true } } } }, payment: true },
     });
     if (!order) throw new NotFoundException('Khong tim thay don hang.');
     const staff = roles.includes('ADMIN') || roles.includes('STAFF');
@@ -154,7 +154,10 @@ export class OrdersService {
   /** Chuyen trang thai xuoi. Huy don -> hoan kho trong transaction (idempotent). */
   async updateStatus(id: string, status: 'CONFIRMED' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED') {
     return this.prisma.$transaction(async (tx) => {
-      const order = await tx.order.findUnique({ where: { id }, include: { items: true } });
+      const order = await tx.order.findUnique({
+        where: { id },
+        include: { items: { include: { product: { select: { image: true } } } } },
+      });
       if (!order) throw new NotFoundException('Khong tim thay don hang.');
       if (order.status === 'CANCELLED') return order; // idempotent: huy 2 lan van 1 ket qua
       const flow: Record<string, string[]> = {
@@ -176,7 +179,14 @@ export class OrdersService {
           }
         }
       }
-      return tx.order.update({ where: { id }, data: { status }, include: { items: true, payment: true } });
+      return tx.order.update({
+        where: { id },
+        data: { status },
+        include: {
+          items: { include: { product: { select: { image: true } } } },
+          payment: true,
+        },
+      });
     });
   }
 

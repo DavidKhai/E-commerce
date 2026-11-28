@@ -19,6 +19,10 @@ export class ProductService {
     return this.list({ limit, sort: 'newest' });
   }
 
+  onSale(limit = 10) {
+    return this.list({ limit, sort: 'newest', isSaleDay: true });
+  }
+
   detail(idOrSlug: string) {
     return this.api.get<Product>(`/products/${idOrSlug}`);
   }

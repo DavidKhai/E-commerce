@@ -1,16 +1,53 @@
 import { Component } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
+  imports: [MatIconModule, RouterLink],
   template: `
     <footer class="footer">
-      <div class="container footer-inner">
+      <div class="container footer-grid">
         <div>
-          <strong>E-Commerce</strong>
-          <p class="muted">Mua sắm trực tuyến — giá tốt, giao hàng nhanh.</p>
+          <strong class="footer-brand">E-Commerce</strong>
+          <p class="muted">Shop online — great prices, fast delivery.</p>
+          <nav class="footer-links" aria-label="Quick links">
+            <a routerLink="/home">Home</a>
+            <a routerLink="/products">Products</a>
+            <a routerLink="/cart">Cart</a>
+          </nav>
         </div>
-        <div class="muted">API: /api → http://localhost:3000 · Web: http://localhost:4200</div>
+        <div>
+          <strong class="footer-heading">Contact</strong>
+          <ul class="contact-list">
+            <li>
+              <mat-icon aria-hidden="true">location_on</mat-icon>
+              <span>Binh Thanh, Ho Chi Minh City</span>
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">email</mat-icon>
+              <a href="mailto:admin@gmail.com">admin@gmail.com</a>
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">phone</mat-icon>
+              <a href="tel:12345678">12345678</a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <strong class="footer-heading">Store location</strong>
+          <iframe
+            class="shop-map"
+            title="Store map in Binh Thanh"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=Binh+Thanh,+Ho+Chi+Minh+City&output=embed"
+          ></iframe>
+        </div>
+      </div>
+      <div class="copyright">
+        <div class="container">© 2026 E-Commerce. All rights reserved.</div>
       </div>
     </footer>
   `,
@@ -21,14 +58,73 @@ import { Component } from '@angular/core';
         margin-top: 40px;
         background: #fff;
       }
-      .footer-inner {
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.2fr;
+        gap: 32px;
+        padding-top: 32px;
+        padding-bottom: 32px;
+      }
+      .footer-brand {
+        font-size: 18px;
+      }
+      .footer-heading {
+        display: block;
+        margin-bottom: 12px;
+      }
+      .footer-links {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
         gap: 16px;
         flex-wrap: wrap;
-        padding-top: 16px;
-        padding-bottom: 16px;
+        margin-top: 12px;
+      }
+      .footer-links a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .footer-links a:hover {
+        text-decoration: underline;
+      }
+      .contact-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .contact-list li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .contact-list mat-icon {
+        color: var(--color-muted);
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        flex: none;
+      }
+      .contact-list a {
+        color: inherit;
+      }
+      .shop-map {
+        width: 100%;
+        height: 220px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: var(--radius-md);
+      }
+      .copyright {
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        padding: 12px 0;
+        font-size: 13px;
+        color: var(--color-muted);
+        text-align: center;
+      }
+      @media (max-width: 800px) {
+        .footer-grid {
+          grid-template-columns: 1fr;
+        }
       }
     `,
   ],

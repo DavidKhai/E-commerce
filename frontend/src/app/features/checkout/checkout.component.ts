@@ -30,25 +30,25 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
     VndPipe,
   ],
   template: `
-    <h1 class="page-title">Thanh toán</h1>
+    <h1 class="page-title">Checkout</h1>
     @if (loading()) {
-      <app-loading message="Đang chuẩn bị đơn hàng..." />
+      <app-loading message="Preparing your order..." />
     } @else if (done(); as orderId) {
       <mat-card class="card-narrow">
-        <mat-card-title>Đặt hàng thành công!</mat-card-title>
+        <mat-card-title>Order placed successfully!</mat-card-title>
         <mat-card-content>
-          <p>Cảm ơn bạn đã mua hàng. Mã đơn của bạn đã được ghi nhận.</p>
-          <a mat-raised-button color="primary" [routerLink]="['/orders', orderId]">Xem chi tiết đơn hàng</a>
+          <p>Thank you for shopping with us. Your order has been recorded.</p>
+          <a mat-raised-button color="primary" [routerLink]="['/orders', orderId]">View order details</a>
         </mat-card-content>
       </mat-card>
     } @else {
       <div class="checkout-grid">
         <mat-card>
-          <mat-card-title>Địa chỉ nhận hàng</mat-card-title>
+          <mat-card-title>Shipping address</mat-card-title>
           <mat-card-content>
             @if (addresses().length > 0) {
               <mat-form-field appearance="outline">
-                <mat-label>Chọn địa chỉ đã lưu</mat-label>
+                <mat-label>Choose a saved address</mat-label>
                 <mat-select [(value)]="selectedAddressId">
                   @for (a of addresses(); track a.id) {
                     <mat-option [value]="a.id">
@@ -60,55 +60,55 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
             }
             <form [formGroup]="addressForm" class="form-stack">
               <mat-form-field appearance="outline">
-                <mat-label>Người nhận</mat-label>
+                <mat-label>Recipient</mat-label>
                 <input matInput formControlName="receiverName" />
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Điện thoại</mat-label>
+                <mat-label>Phone</mat-label>
                 <input matInput formControlName="phone" />
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Địa chỉ</mat-label>
+                <mat-label>Address</mat-label>
                 <input matInput formControlName="address" />
               </mat-form-field>
               <div class="toolbar-row">
                 <mat-form-field appearance="outline">
-                  <mat-label>Tỉnh/Thành</mat-label>
+                  <mat-label>Province/City</mat-label>
                   <input matInput formControlName="province" />
                 </mat-form-field>
                 <mat-form-field appearance="outline">
-                  <mat-label>Quận/Huyện</mat-label>
+                  <mat-label>District</mat-label>
                   <input matInput formControlName="district" />
                 </mat-form-field>
                 <mat-form-field appearance="outline">
-                  <mat-label>Phường/Xã</mat-label>
+                  <mat-label>Ward</mat-label>
                   <input matInput formControlName="ward" />
                 </mat-form-field>
               </div>
             </form>
-            <mat-radio-group [value]="paymentMethod" (change)="paymentMethod = $event.value" aria-label="Phương thức thanh toán">
-              <mat-radio-button value="COD">Thanh toán khi nhận hàng (COD)</mat-radio-button>
-              <mat-radio-button value="BANKING">Chuyển khoản ngân hàng</mat-radio-button>
+            <mat-radio-group [value]="paymentMethod" (change)="paymentMethod = $event.value" aria-label="Payment method">
+              <mat-radio-button value="COD">Cash on delivery (COD)</mat-radio-button>
+              <mat-radio-button value="BANKING">Bank transfer</mat-radio-button>
             </mat-radio-group>
             @if (error()) {
-              <p class="error-text">{{ error() }}</p>
+              <p class="error-text" role="alert">{{ error() }}</p>
             }
             <div class="toolbar-row">
               <button mat-raised-button color="primary" [disabled]="placing() || !canPlace()" (click)="placeOrder()">
-                {{ placing() ? 'Đang đặt hàng...' : 'Xác nhận đặt hàng' }}
+                {{ placing() ? 'Placing order...' : 'Confirm order' }}
               </button>
             </div>
           </mat-card-content>
         </mat-card>
         <mat-card>
-          <mat-card-title>Tóm tắt</mat-card-title>
+          <mat-card-title>Summary</mat-card-title>
           <mat-card-content>
             @if (cartService.cart(); as c) {
-              <p>{{ c.itemCount }} món</p>
+              <p>{{ c.itemCount }} items</p>
               <p>
-                Tổng: <span class="price">{{ c.subtotal | vnd }}</span>
+                Total: <span class="price">{{ c.subtotal | vnd }}</span>
               </p>
-              <p class="muted">Phí ship: tính khi xác nhận (hiện tại miễn phí).</p>
+              <p class="muted">Shipping fee is calculated at confirmation (currently free).</p>
             }
           </mat-card-content>
         </mat-card>
@@ -206,7 +206,7 @@ export class CheckoutComponent {
         },
         error: (err) => {
           this.placing.set(false);
-          this.error.set(err?.error?.error?.message ?? 'Đặt hàng thất bại.');
+          this.error.set(err?.error?.error?.message ?? 'Failed to place the order.');
         },
       });
     };
@@ -217,7 +217,7 @@ export class CheckoutComponent {
         next: (a) => proceed(a.id),
         error: (err) => {
           this.placing.set(false);
-          this.error.set(err?.error?.error?.message ?? 'Lưu địa chỉ thất bại.');
+          this.error.set(err?.error?.error?.message ?? 'Failed to save the address.');
         },
       });
     }

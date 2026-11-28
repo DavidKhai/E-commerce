@@ -6,8 +6,11 @@ import { CreateCategoryDto, UpdateCategoryDto, slugify } from './dto/categories.
 export class CategoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll() {
-    return this.prisma.category.findMany({ orderBy: { name: 'asc' } });
+  findAll(onlyActive = true) {
+    return this.prisma.category.findMany({
+      where: onlyActive ? { status: true } : {},
+      orderBy: { name: 'asc' },
+    });
   }
 
   async findOne(id: string) {

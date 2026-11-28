@@ -18,10 +18,11 @@ async function bootstrap() {
       transformOptions: { enableImplicitConversion: true },
     }),
   );
-  app.enableCors({
-    origin: process.env.FRONTEND_URL ?? 'http://localhost:4200',
-    credentials: true,
-  });
+  const origins = (process.env.FRONTEND_URL ?? 'http://localhost:4200')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  app.enableCors({ origin: origins, credentials: true });
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);

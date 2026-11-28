@@ -1,6 +1,8 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { CurrentUser, RequestUser } from '../../common/decorators/current-user.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
 import { CartService } from './cart.service';
 import { AddItemDto, UpdateItemDto } from './dto/cart.dto';
 
@@ -12,6 +14,13 @@ export class CartController {
   @Get()
   get(@CurrentUser() user: RequestUser) {
     return this.cart.getCart(user.id);
+  }
+
+  @Get('all')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'STAFF')
+  findAllAdmin(@Query() query: { page?: number; limit?: number }) {
+    return this.cart.findAllAdmin(query);
   }
 
   @Post('items')

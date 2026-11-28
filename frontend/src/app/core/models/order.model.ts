@@ -27,6 +27,7 @@ export type PaymentStatus = 'UNPAID' | 'PAID' | 'FAILED' | 'REFUNDED';
 export interface OrderItem {
   id: string;
   productId?: string | null;
+  product?: { image?: string | null } | null;
   productNameSnapshot?: string;
   name?: string;
   productPriceSnapshot?: number;

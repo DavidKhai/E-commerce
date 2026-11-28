@@ -1,14 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
-import { Category } from '../../core/models/category.model';
 import { Product } from '../../core/models/product.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
-import { CategoryService } from '../../core/services/category.service';
+import { LoginPromptService } from '../../shared/services/login-prompt.service';
 import { ProductService } from '../../core/services/product.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { LoadingComponent } from '../../shared/components/loading.component';
@@ -18,52 +15,36 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
   selector: 'app-home',
   standalone: true,
   imports: [
-    FormsModule,
     RouterLink,
     MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
     LoadingComponent,
     EmptyStateComponent,
     ProductCardComponent,
+    MatIconModule,
   ],
   template: `
     <section class="banner">
-      <div>
-        <h1>Chào mừng đến với E-Commerce</h1>
-        <p class="muted">Sản phẩm chất lượng — giá tốt mỗi ngày.</p>
-        <a mat-raised-button color="primary" routerLink="/products">Mua sắm ngay</a>
+      <div class="banner-text">
+        <h1>Welcome to E-Commerce</h1>
+        <p class="muted">Quality products — great prices every day.</p>
+        <a mat-raised-button color="primary" class="cta-btn" routerLink="/products">
+          Shop now
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </a>
       </div>
-      <mat-form-field appearance="outline" class="search">
-        <mat-label>Tìm kiếm sản phẩm</mat-label>
-        <input matInput [(ngModel)]="keyword" (keyup.enter)="search()" placeholder="Nhập tên sản phẩm..." />
-      </mat-form-field>
+      <div class="banner-art" role="img" aria-label="Online shopping illustration"></div>
     </section>
 
     @if (loading()) {
-      <app-loading message="Đang tải trang chủ..." />
+      <app-loading message="Loading homepage..." />
     } @else {
       <section>
-        <h2>Danh mục</h2>
-        @if (categories().length === 0) {
-          <app-empty-state message="Chưa có danh mục." />
-        } @else {
-          <div class="toolbar-row">
-            @for (c of categories(); track c.id) {
-              <a mat-stroked-button [routerLink]="['/products']" [queryParams]="{ categoryId: c.id }">
-                {{ c.name }}
-              </a>
-            }
-          </div>
-        }
-      </section>
-
-      <section>
-        <h2>Sản phẩm bán chạy</h2>
+        <h2>Best sellers</h2>
+        <p class="muted">Top 10 most purchased products.</p>
         @if (featured().length === 0) {
-          <app-empty-state message="Chưa có sản phẩm nổi bật." />
+          <app-empty-state message="No featured products yet." />
         } @else {
-          <div class="grid-products">
+          <div class="grid-products home-row">
             @for (p of featured(); track p.id) {
               <app-product-card [product]="p" (add)="addToCart($event)" />
             }
@@ -71,13 +52,26 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
         }
       </section>
 
+      @if (sale().length > 0) {
+        <section>
+          <h2>Today&apos;s deals</h2>
+          <p class="muted">Same-day-only offers on the products below.</p>
+          <div class="grid-products home-row">
+            @for (p of sale(); track p.id) {
+              <app-product-card [product]="p" (add)="addToCart($event)" />
+            }
+          </div>
+        </section>
+      }
+
       <section>
-        <h2>Sản phẩm mới</h2>
-        <div class="grid-products">
+        <h2>New arrivals</h2>
+        <p class="muted">Top 10 recently added products.</p>
+        <div class="grid-products home-row">
           @for (p of newest(); track p.id) {
             <app-product-card [product]="p" (add)="addToCart($event)" />
           } @empty {
-            <app-empty-state message="Chưa có sản phẩm mới." />
+            <app-empty-state message="No new products yet." />
           }
         </div>
       </section>
@@ -89,60 +83,122 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-        padding: 24px;
+        gap: 24px;
+        padding: 32px;
         background: #fff;
         border-radius: var(--radius-lg);
         margin: 16px 0 24px;
+        overflow: hidden;
+      }
+      .banner-text {
+        flex: 1 1 320px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .banner-text h1 {
+        margin: 0;
+      }
+      .cta-btn {
+        min-height: 52px;
+        padding: 0 32px;
+        font-size: 16px;
+        font-weight: 700;
+        border-radius: 999px !important;
+        box-shadow: 0 8px 20px rgba(21, 101, 199, 0.35) !important;
+      }
+      .cta-btn mat-icon {
+        margin-left: 4px;
+      }
+      .banner-text p {
+        margin: 0;
+      }
+      .banner-art {
+        flex: 0 1 480px;
+        min-width: 280px;
+        align-self: stretch;
+        min-height: 260px;
+        border-radius: var(--radius-md);
+        background-color: #16295c;
+        background-image: url('/images/banner.jpg');
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
       }
       .search {
         min-width: 280px;
+        width: min(420px, 100%);
+      }
+      @media (max-width: 900px) {
+        .banner {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .banner-art {
+          min-height: 200px;
+          flex-basis: auto;
+        }
       }
       section {
         margin-bottom: 32px;
+      }
+      .home-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      @media (max-width: 1100px) {
+        .home-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 560px) {
+        .home-row {
+          grid-template-columns: 1fr;
+        }
       }
     `,
   ],
 })
 export class HomeComponent {
   private readonly products = inject(ProductService);
-  private readonly categoriesApi = inject(CategoryService);
   private readonly cart = inject(CartService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly loginPrompt = inject(LoginPromptService);
 
   readonly loading = signal(true);
-  readonly categories = signal<Category[]>([]);
   readonly featured = signal<Product[]>([]);
   readonly newest = signal<Product[]>([]);
-  keyword = '';
+  readonly sale = signal<Product[]>([]);
 
   constructor() {
     this.load();
   }
 
-  search(): void {
-    void this.router.navigate(['/products'], { queryParams: { search: this.keyword || undefined } });
-  }
-
-  addToCart(p: Product): void {
-    const obs = this.cart.add(p.id, 1, this.auth.isLoggedIn());
+  async addToCart(p: Product): Promise<void> {
+    if (!this.auth.isLoggedIn()) {
+      if (!(await this.loginPrompt.ensureLogin())) return;
+      this.cart.add(p.id, 1, true)?.subscribe({
+        next: () => void this.router.navigate(['/cart']),
+        error: () => undefined,
+      });
+      return;
+    }
+    const obs = this.cart.add(p.id, 1, true);
     if (obs) obs.subscribe({ error: () => undefined });
-    else void this.router.navigate(['/cart']);
   }
 
   private load(): void {
     this.loading.set(true);
-    this.categoriesApi.list().subscribe({
-      next: (cats) => this.categories.set(cats),
-      error: () => this.categories.set([]),
-    });
-    this.products.featured(8).subscribe({
+    this.products.featured(10).subscribe({
       next: (page) => this.featured.set(page.data),
       error: () => this.featured.set([]),
     });
-    this.products.newest(8).subscribe({
+    this.products.onSale(10).subscribe({
+      next: (page) => this.sale.set(page.data),
+      error: () => this.sale.set([]),
+    });
+    this.products.newest(10).subscribe({
       next: (page) => {
         this.newest.set(page.data);
         this.loading.set(false);

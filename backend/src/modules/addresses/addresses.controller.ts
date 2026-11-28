@@ -1,6 +1,8 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { CurrentUser, RequestUser } from '../../common/decorators/current-user.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
 import { AddressesService } from './addresses.service';
 import { CreateAddressDto, UpdateAddressDto } from './dto/addresses.dto';
 
@@ -12,6 +14,13 @@ export class AddressesController {
   @Get()
   findMine(@CurrentUser() user: RequestUser) {
     return this.addresses.findMine(user.id);
+  }
+
+  @Get('all')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'STAFF')
+  findAllAdmin(@Query() query: { page?: number; limit?: number; search?: string }) {
+    return this.addresses.findAllAdmin(query);
   }
 
   @Post()

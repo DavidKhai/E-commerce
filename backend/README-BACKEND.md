@@ -26,7 +26,7 @@ Frontend (`http://localhost:4200`) proxy `/api` → `http://localhost:3000` qua 
 
 ## 3. API chính
 
-- `POST /api/auth/register | login` → `{ user }` (cookie HttpOnly)
+- `POST /api/auth/register | login` → `{ user }` (cookie HttpOnly; Origin = admin console (`ADMIN_FRONTEND_URL`) thì dùng cặp cookie riêng `*_admin`, các client khác dùng cặp mặc định — session hai bên độc lập)
 - `GET /api/auth/me` (`401` = chưa login), `GET /api/auth/profile` (alias MASTER)
 - `POST /api/auth/refresh | logout`, `POST /api/auth/change-password`
 - `GET /api/products`, `GET /api/products/:idOrSlug`, CRUD (STAFF/ADMIN)

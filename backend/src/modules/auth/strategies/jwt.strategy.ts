@@ -4,6 +4,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PrismaService } from '../../../database/prisma.service';
+import { cookieNames } from '../cookies';
 
 export interface JwtPayload {
   sub: string;
@@ -19,7 +20,18 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        (req: Request) => req?.cookies?.[config.get('app.cookieAccess') ?? 'access_token'] ?? null,
+        (req: Request) => {
+          const base = {
+            access: config.get('app.cookieAccess', 'access_token'),
+            refresh: config.get('app.cookieRefresh', 'refresh_token'),
+          };
+          const names = cookieNames(
+            req?.headers?.origin,
+            base,
+            config.get<string>('app.adminUrl', ''),
+          );
+          return req?.cookies?.[names.access] ?? null;
+        },
       ]),
       ignoreExpiration: false,
       secretOrKey: config.getOrThrow<string>('app.accessSecret'),

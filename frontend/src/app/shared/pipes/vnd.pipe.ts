@@ -6,6 +6,12 @@ export class VndPipe implements PipeTransform {
     if (value === null || value === undefined || value === '') return '—';
     const n = typeof value === 'string' ? Number(value) : value;
     if (Number.isNaN(n)) return '—';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(n);
+    // Hien thi 2 chu so thap phan (lam tron), vi du 18.5 -> "18,50 ₫".
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(n);
   }
 }

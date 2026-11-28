@@ -20,6 +20,7 @@ export function validateEnv(config: Record<string, unknown>) {
 export default registerAs('app', () => ({
   port: Number(process.env.PORT ?? 3000),
   frontendUrl: process.env.FRONTEND_URL ?? 'http://localhost:4200',
+  adminUrl: process.env.ADMIN_FRONTEND_URL ?? 'http://localhost:4201',
   accessSecret: process.env.JWT_ACCESS_SECRET as string,
   refreshSecret: process.env.JWT_REFRESH_SECRET as string,
   accessExpiresIn: Number(process.env.JWT_ACCESS_EXPIRES_IN ?? 900),

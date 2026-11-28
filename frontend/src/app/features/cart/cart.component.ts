@@ -26,14 +26,14 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
     VndPipe,
   ],
   template: `
-    <h1 class="page-title">Giỏ hàng</h1>
+    <h1 class="page-title">Cart</h1>
     @if (loading()) {
-      <app-loading message="Đang tải giỏ hàng..." />
+      <app-loading message="Loading cart..." />
     } @else if (error()) {
       <app-empty-state icon="error" [message]="error()!" />
     } @else if (!cart() || cart()!.items.length === 0) {
-      <app-empty-state message="Giỏ hàng trống.">
-        <a mat-raised-button color="primary" routerLink="/products">Tiếp tục mua sắm</a>
+      <app-empty-state message="Your cart is empty.">
+        <a mat-raised-button color="primary" routerLink="/products">Continue shopping</a>
       </app-empty-state>
     } @else {
       <mat-card>
@@ -47,7 +47,7 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
               <a [routerLink]="['/products', item.product.slug]">{{ item.product.name }}</a>
               <p class="price">{{ item.product.price | vnd }}</p>
               @if (item.available !== undefined && item.quantity > item.available) {
-                <p class="error-text">Chỉ còn {{ item.available }} sản phẩm trong kho.</p>
+                <p class="error-text" role="alert">Only {{ item.available }} left in stock.</p>
               }
             </div>
             <mat-form-field appearance="outline" class="qty">
@@ -61,17 +61,17 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
               />
             </mat-form-field>
             <p class="price">{{ item.lineTotal | vnd }}</p>
-            <button mat-button color="warn" (click)="remove(item.id)">Xóa</button>
+            <button mat-button color="warn" (click)="remove(item.id)" [attr.aria-label]="'Remove ' + item.product.name">Delete</button>
           </div>
         }
         <div class="cart-total">
           <p>
-            Tổng ({{ cart()!.itemCount }} món): <span class="price">{{ cart()!.subtotal | vnd }}</span>
+            Total ({{ cart()!.itemCount }} items): <span class="price">{{ cart()!.subtotal | vnd }}</span>
           </p>
           <div class="toolbar-row">
-            <button mat-button (click)="clear()">Xóa giỏ hàng</button>
+            <button mat-button (click)="clear()">Clear cart</button>
             <button mat-raised-button color="primary" routerLink="/checkout" [disabled]="!canCheckout()">
-              Thanh toán
+              Checkout
             </button>
           </div>
         </div>
@@ -105,6 +105,18 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
       }
       .cart-total .toolbar-row {
         justify-content: flex-end;
+      }
+      @media (max-width: 640px) {
+        .cart-row {
+          flex-wrap: wrap;
+        }
+        img {
+          width: 84px;
+          height: 64px;
+        }
+        .cart-info {
+          flex: 1 1 60%;
+        }
       }
     `,
   ],
@@ -157,7 +169,7 @@ export class CartComponent {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(err?.error?.error?.message ?? 'Không tải được giỏ hàng.');
+        this.error.set(err?.error?.error?.message ?? 'Could not load the cart.');
         this.loading.set(false);
       },
     });

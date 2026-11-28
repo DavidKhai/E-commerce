@@ -9,7 +9,13 @@ import { Response } from 'express';
 import { createHash, randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../database/prisma.service';
+import { cookieNames, CookiePair } from './cookies';
 import { ChangePasswordDto, LoginDto, RegisterDto } from './dto/auth.dto';
+
+interface RequestLike {
+  cookies?: Record<string, string>;
+  headers?: Record<string, string | string[] | undefined>;
+}
 
 const ROLE_RANK: Record<string, number> = { CUSTOMER: 1, STAFF: 2, ADMIN: 3 };
 
@@ -46,25 +52,35 @@ export class AuthService {
     private readonly config: ConfigService,
   ) {}
 
-  private get cookieAccess(): string {
-    return this.config.get('app.cookieAccess', 'access_token');
+  private baseCookies(): CookiePair {
+    return {
+      access: this.config.get('app.cookieAccess', 'access_token'),
+      refresh: this.config.get('app.cookieRefresh', 'refresh_token'),
+    };
   }
-  private get cookieRefresh(): string {
-    return this.config.get('app.cookieRefresh', 'refresh_token');
+
+  /** Chọn cặp cookie theo Origin: admin console dùng cặp riêng, còn lại dùng cặp mặc định. */
+  private cookiesFor(origin: string | string[] | undefined): CookiePair {
+    return cookieNames(origin, this.baseCookies(), this.config.get<string>('app.adminUrl', ''));
   }
+
+  private static originOf(req: RequestLike): string | string[] | undefined {
+    return req.headers?.origin;
+  }
+
   private get cookieSecure(): boolean {
     return this.config.get<boolean>('app.cookieSecure', false);
   }
 
-  private setCookies(res: Response, access: string, refresh: string, refreshExp: Date) {
+  private setCookies(res: Response, access: string, refresh: string, refreshExp: Date, names: CookiePair) {
     const base = { httpOnly: true, sameSite: 'lax' as const, secure: this.cookieSecure, path: '/' };
-    res.cookie(this.cookieAccess, access, { ...base, maxAge: 15 * 60 * 1000 });
-    res.cookie(this.cookieRefresh, refresh, { ...base, path: '/api/auth', expires: refreshExp });
+    res.cookie(names.access, access, { ...base, maxAge: 15 * 60 * 1000 });
+    res.cookie(names.refresh, refresh, { ...base, path: '/api/auth', expires: refreshExp });
   }
 
-  private clearCookies(res: Response) {
-    res.clearCookie(this.cookieAccess, { path: '/' });
-    res.clearCookie(this.cookieRefresh, { path: '/api/auth' });
+  private clearCookies(res: Response, names: CookiePair) {
+    res.clearCookie(names.access, { path: '/' });
+    res.clearCookie(names.refresh, { path: '/api/auth' });
   }
 
   private signAccess(userId: string, email: string, roles: string[]) {
@@ -86,7 +102,7 @@ export class AuthService {
     return { token, record, expiresAt };
   }
 
-  async register(dto: RegisterDto, res: Response) {
+  async register(dto: RegisterDto, res: Response, origin?: string | string[]) {
     const exists = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (exists) throw new ConflictException('Email da duoc su dung.');
     const passwordHash = await bcrypt.hash(dto.password, 12);
@@ -104,11 +120,11 @@ export class AuthService {
     const roles = user.userRoles.map((ur) => ur.role.name);
     const access = this.signAccess(user.id, user.email, roles);
     const refresh = await this.issueRefresh(user.id);
-    this.setCookies(res, access, refresh.token, refresh.expiresAt);
+    this.setCookies(res, access, refresh.token, refresh.expiresAt, this.cookiesFor(origin));
     return { user: toAuthUser(user) };
   }
 
-  async login(dto: LoginDto, res: Response) {
+  async login(dto: LoginDto, res: Response, origin?: string | string[]) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
       include: { userRoles: { include: { role: true } } },
@@ -119,7 +135,7 @@ export class AuthService {
     const roles = user.userRoles.map((ur) => ur.role.name);
     const access = this.signAccess(user.id, user.email, roles);
     const refresh = await this.issueRefresh(user.id);
-    this.setCookies(res, access, refresh.token, refresh.expiresAt);
+    this.setCookies(res, access, refresh.token, refresh.expiresAt, this.cookiesFor(origin));
     return { user: toAuthUser(user) };
   }
 
@@ -134,8 +150,9 @@ export class AuthService {
   }
 
   /** Rotation: thu hoi token cu, cap moi. Phat hien tai su dung -> thu hoi ca chuoi. */
-  async refresh(req: { cookies?: Record<string, string> }, res: Response) {
-    const raw = req.cookies?.[this.cookieRefresh];
+  async refresh(req: RequestLike, res: Response) {
+    const names = this.cookiesFor(AuthService.originOf(req));
+    const raw = req.cookies?.[names.refresh];
     if (!raw) throw new UnauthorizedException('Thieu refresh token.');
     let payload: { sub: string; jti: string };
     try {
@@ -157,7 +174,7 @@ export class AuthService {
         where: { userId: payload.sub, revokedAt: null },
         data: { revokedAt: new Date() },
       });
-      this.clearCookies(res);
+      this.clearCookies(res, names);
       throw new UnauthorizedException('Refresh token da bi thu hoi. Vui long dang nhap lai.');
     }
     const user = stored.user;
@@ -169,12 +186,13 @@ export class AuthService {
       data: { revokedAt: new Date(), replacedById: next.record.id },
     });
     const access = this.signAccess(user.id, user.email, roles);
-    this.setCookies(res, access, next.token, next.expiresAt);
+    this.setCookies(res, access, next.token, next.expiresAt, names);
     return { user: toAuthUser(user) };
   }
 
-  async logout(req: { cookies?: Record<string, string> }, res: Response) {
-    const raw = req.cookies?.[this.cookieRefresh];
+  async logout(req: RequestLike, res: Response) {
+    const names = this.cookiesFor(AuthService.originOf(req));
+    const raw = req.cookies?.[names.refresh];
     if (raw) {
       try {
         const payload = this.jwt.verify<{ sub: string; jti: string }>(raw, {
@@ -188,8 +206,33 @@ export class AuthService {
         // Token hong van xoa cookie de client sach.
       }
     }
-    this.clearCookies(res);
+    this.clearCookies(res, names);
     return { message: 'Da dang xuat.' };
+  }
+
+  /** Admin: liệt kê refresh tokens (kèm chủ sở hữu) để giám sát/thu hồi. */
+  async listRefreshTokens(query: { page?: number; limit?: number }) {
+    const page = query.page ?? 1;
+    const limit = Math.min(query.limit ?? 20, 100);
+    const [total, data] = await Promise.all([
+      this.prisma.refreshToken.count(),
+      this.prisma.refreshToken.findMany({
+        include: { user: { select: { id: true, email: true, fullName: true } } },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  }
+
+  /** Admin: thu hồi 1 refresh token (đăng xuất phiên đó). */
+  async revokeRefreshToken(id: string) {
+    await this.prisma.refreshToken.updateMany({
+      where: { id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    return { message: 'Da thu hoi token.' };
   }
 
   async changePassword(userId: string, dto: ChangePasswordDto) {

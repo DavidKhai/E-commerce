@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard, guestGuard, superAdminGuard } from './core/guards/auth.guard';
-import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
+import { authGuard, guestGuard } from './core/guards/auth.guard';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 import { CustomerLayoutComponent } from './layouts/customer-layout/customer-layout.component';
 
@@ -13,47 +12,47 @@ export const routes: Routes = [
       {
         path: 'home',
         loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent),
-        title: 'Trang chủ',
+        title: 'Home',
       },
       {
         path: 'products',
         loadComponent: () => import('./features/products/product-list.component').then((m) => m.ProductListComponent),
-        title: 'Sản phẩm',
+        title: 'Products',
       },
       {
         path: 'products/:slug',
         loadComponent: () => import('./features/products/product-detail.component').then((m) => m.ProductDetailComponent),
-        title: 'Chi tiết sản phẩm',
+        title: 'Product details',
       },
       {
         path: 'cart',
         loadComponent: () => import('./features/cart/cart.component').then((m) => m.CartComponent),
         canActivate: [authGuard],
-        title: 'Giỏ hàng',
+        title: 'Cart',
       },
       {
         path: 'checkout',
         loadComponent: () => import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent),
         canActivate: [authGuard],
-        title: 'Thanh toán',
+        title: 'Checkout',
       },
       {
         path: 'orders',
         loadComponent: () => import('./features/orders/order-list.component').then((m) => m.OrderListComponent),
         canActivate: [authGuard],
-        title: 'Đơn hàng của tôi',
+        title: 'My orders',
       },
       {
         path: 'orders/:id',
         loadComponent: () => import('./features/orders/order-detail.component').then((m) => m.OrderDetailComponent),
         canActivate: [authGuard],
-        title: 'Chi tiết đơn hàng',
+        title: 'Order details',
       },
       {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent),
         canActivate: [authGuard],
-        title: 'Tài khoản',
+        title: 'Account',
       },
     ],
   },
@@ -65,54 +64,19 @@ export const routes: Routes = [
       {
         path: 'login',
         loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent),
-        title: 'Đăng nhập',
+        title: 'Sign in',
       },
       {
         path: 'register',
         loadComponent: () => import('./features/auth/register.component').then((m) => m.RegisterComponent),
-        title: 'Đăng ký',
+        title: 'Sign up',
       },
       { path: '', pathMatch: 'full', redirectTo: 'login' },
     ],
   },
   {
-    path: 'admin',
-    component: AdminLayoutComponent,
-    canActivate: [adminGuard],
-    children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      {
-        path: 'dashboard',
-        loadComponent: () => import('./features/admin/dashboard.component').then((m) => m.AdminDashboardComponent),
-        title: 'Tổng quan',
-      },
-      {
-        path: 'products',
-        loadComponent: () => import('./features/admin/admin-products.component').then((m) => m.AdminProductsComponent),
-        title: 'Quản lý sản phẩm',
-      },
-      {
-        path: 'categories',
-        loadComponent: () =>
-          import('./features/admin/admin-categories.component').then((m) => m.AdminCategoriesComponent),
-        title: 'Quản lý danh mục',
-      },
-      {
-        path: 'orders',
-        loadComponent: () => import('./features/admin/admin-orders.component').then((m) => m.AdminOrdersComponent),
-        title: 'Quản lý đơn hàng',
-      },
-      {
-        path: 'users',
-        loadComponent: () => import('./features/admin/admin-users.component').then((m) => m.AdminUsersComponent),
-        canActivate: [superAdminGuard],
-        title: 'Quản lý người dùng',
-      },
-    ],
-  },
-  {
     path: '**',
     loadComponent: () => import('./features/not-found/not-found.component').then((m) => m.NotFoundComponent),
-    title: 'Không tìm thấy',
+    title: 'Not found',
   },
 ];

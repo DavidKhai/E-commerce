@@ -29,5 +29,5 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class EmptyStateComponent {
   icon = input<string>('inbox');
-  message = input<string>('Chưa có dữ liệu.');
+  message = input<string>('No data yet.');
 }

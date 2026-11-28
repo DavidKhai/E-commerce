@@ -8,6 +8,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Product } from '../../core/models/product.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
+import { LoginPromptService } from '../../shared/services/login-prompt.service';
 import { ProductService } from '../../core/services/product.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { LoadingComponent } from '../../shared/components/loading.component';
@@ -29,14 +30,18 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
   ],
   template: `
     @if (loading()) {
-      <app-loading message="Đang tải sản phẩm..." />
+      <app-loading message="Loading product..." />
     } @else if (error()) {
       <app-empty-state icon="error" [message]="error()!">
-        <a routerLink="/products">Về danh sách</a>
+        <a routerLink="/products">Back to list</a>
       </app-empty-state>
     } @else if (product(); as p) {
-      <nav class="muted">
-        <a routerLink="/home">Trang chủ</a> / <a routerLink="/products">Sản phẩm</a> / {{ p.name }}
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a routerLink="/home">Home</a>
+        <span aria-hidden="true">›</span>
+        <a routerLink="/products">Products</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">{{ p.name }}</span>
       </nav>
       <div class="detail">
         <img
@@ -56,28 +61,28 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
               <p class="muted">SKU: {{ p.sku }}</p>
             }
             @if (p.category) {
-              <p class="muted">Danh mục: {{ p.category.name }}</p>
+              <p class="muted">Category: {{ p.category.name }}</p>
             }
             <p class="muted">
               @if (p.stock > 0) {
-                Còn {{ p.stock }} sản phẩm —
+                {{ p.stock }} in stock —
                 @if (p.stock < 10) {
-                  sắp hết hàng!
+                  almost gone!
                 }
               } @else {
-                Hết hàng
+                Out of stock
               }
             </p>
             @if (p.description) {
               <p>{{ p.description }}</p>
             }
             <div class="toolbar-row">
-              <mat-form-field appearance="outline" class="qty">
-                <mat-label>Số lượng</mat-label>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="qty">
+                <mat-label>Quantity</mat-label>
                 <input matInput type="number" [(ngModel)]="qty" [min]="1" [max]="p.stock" />
               </mat-form-field>
               <button mat-raised-button color="primary" [disabled]="p.stock <= 0" (click)="addToCart(p)">
-                Thêm vào giỏ
+                Add to cart
               </button>
             </div>
           </mat-card-content>
@@ -95,8 +100,10 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
       }
       img {
         width: 100%;
+        max-height: 50vh;
         border-radius: var(--radius-lg);
-        object-fit: cover;
+        object-fit: contain;
+        background: #fff;
       }
       .qty {
         width: 120px;
@@ -115,6 +122,7 @@ export class ProductDetailComponent {
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly loginPrompt = inject(LoginPromptService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -129,15 +137,23 @@ export class ProductDetailComponent {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(err?.error?.error?.message ?? 'Không tìm thấy sản phẩm.');
+        this.error.set(err?.error?.error?.message ?? 'Product not found.');
         this.loading.set(false);
       },
     });
   }
 
-  addToCart(p: Product): void {
+  async addToCart(p: Product): Promise<void> {
     const q = Math.max(1, Math.min(this.qty, p.stock));
-    const obs = this.cart.add(p.id, q, this.auth.isLoggedIn());
+    if (!this.auth.isLoggedIn()) {
+      if (!(await this.loginPrompt.ensureLogin())) return;
+      this.cart.add(p.id, q, true)?.subscribe({
+        next: () => void this.router.navigate(['/cart']),
+        error: () => undefined,
+      });
+      return;
+    }
+    const obs = this.cart.add(p.id, q, true);
     if (obs) obs.subscribe({ next: () => undefined, error: () => undefined });
     void this.router.navigate(['/cart']);
   }

@@ -90,4 +90,23 @@ export class CartService {
     await this.prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
     return { message: 'Da xoa gio hang.' };
   }
+
+  /** Admin: liệt kê toàn bộ giỏ hàng (kèm món + chủ sở hữu). */
+  async findAllAdmin(query: { page?: number; limit?: number }) {
+    const page = query.page ?? 1;
+    const limit = Math.min(query.limit ?? 20, 100);
+    const [total, data] = await Promise.all([
+      this.prisma.cart.count(),
+      this.prisma.cart.findMany({
+        include: {
+          user: { select: { id: true, email: true, fullName: true } },
+          items: { include: { product: { select: { id: true, name: true, price: true, salePrice: true } } } },
+        },
+        orderBy: { updatedAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  }
 }

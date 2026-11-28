@@ -21,15 +21,15 @@ import { UserService } from '../../core/services/user.service';
     MatInputModule,
   ],
   template: `
-    <h1 class="page-title">Tài khoản</h1>
+    <h1 class="page-title">Account</h1>
     <div class="checkout-grid">
       <div>
         <mat-card>
-          <mat-card-title>Thông tin cá nhân</mat-card-title>
+          <mat-card-title>Personal info</mat-card-title>
           <mat-card-content>
             <form [formGroup]="infoForm" (ngSubmit)="saveInfo()" class="form-stack">
               <mat-form-field appearance="outline">
-                <mat-label>Họ tên</mat-label>
+                <mat-label>Full name</mat-label>
                 <input matInput formControlName="name" />
               </mat-form-field>
               <mat-form-field appearance="outline">
@@ -37,12 +37,12 @@ import { UserService } from '../../core/services/user.service';
                 <input matInput formControlName="email" />
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Điện thoại</mat-label>
+                <mat-label>Phone</mat-label>
                 <input matInput formControlName="phone" />
               </mat-form-field>
               <div>
                 <button mat-raised-button color="primary" type="submit" [disabled]="infoForm.invalid || savingInfo()">
-                  Cập nhật
+                  Update
                 </button>
               </div>
             </form>
@@ -50,33 +50,33 @@ import { UserService } from '../../core/services/user.service';
         </mat-card>
 
         <mat-card>
-          <mat-card-title>Đổi mật khẩu</mat-card-title>
+          <mat-card-title>Change password</mat-card-title>
           <mat-card-content>
             <form [formGroup]="passForm" (ngSubmit)="changePass()" class="form-stack">
               <mat-form-field appearance="outline">
-                <mat-label>Mật khẩu cũ</mat-label>
+                <mat-label>Old password</mat-label>
                 <input matInput type="password" formControlName="oldPassword" autocomplete="current-password" />
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Mật khẩu mới</mat-label>
+                <mat-label>New password</mat-label>
                 <input matInput type="password" formControlName="newPassword" autocomplete="new-password" />
                 @if (passForm.controls.newPassword.hasError('minlength')) {
-                  <mat-error>Tối thiểu 6 ký tự</mat-error>
+                  <mat-error>Minimum 6 characters</mat-error>
                 }
               </mat-form-field>
               <div>
                 <button mat-raised-button color="warn" type="submit" [disabled]="passForm.invalid || savingPass()">
-                  Đổi mật khẩu
+                  Change password
                 </button>
               </div>
             </form>
-            <p class="muted">Đổi mật khẩu sẽ đăng xuất khỏi tất cả thiết bị.</p>
+            <p class="muted">Changing your password will sign you out on all devices.</p>
           </mat-card-content>
         </mat-card>
       </div>
 
       <mat-card>
-        <mat-card-title>Sổ địa chỉ</mat-card-title>
+        <mat-card-title>Address book</mat-card-title>
         <mat-card-content>
           @for (a of addresses(); track a.id) {
             <div class="toolbar-row">
@@ -85,31 +85,31 @@ import { UserService } from '../../core/services/user.service';
                 <br />
                 <span class="muted">{{ a.address }}</span>
                 @if (a.isDefault) {
-                  <span class="badge-sale">Mặc định</span>
+                  <span class="badge-sale">Default</span>
                 }
               </div>
               <span class="spacer"></span>
-              <button mat-button color="warn" (click)="removeAddress(a.id)">Xóa</button>
+              <button mat-button color="warn" (click)="removeAddress(a.id)">Delete</button>
             </div>
           } @empty {
-            <p class="muted">Chưa có địa chỉ nào.</p>
+            <p class="muted">No addresses yet.</p>
           }
           <form [formGroup]="addrForm" (ngSubmit)="addAddress()" class="form-stack">
             <mat-form-field appearance="outline">
-              <mat-label>Người nhận</mat-label>
+              <mat-label>Recipient</mat-label>
               <input matInput formControlName="receiverName" />
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Điện thoại</mat-label>
+              <mat-label>Phone</mat-label>
               <input matInput formControlName="phone" />
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Địa chỉ</mat-label>
+              <mat-label>Address</mat-label>
               <input matInput formControlName="address" />
             </mat-form-field>
             <div>
               <button mat-raised-button color="primary" type="submit" [disabled]="addrForm.invalid">
-                Thêm địa chỉ
+                Add address
               </button>
             </div>
           </form>
@@ -126,6 +126,12 @@ import { UserService } from '../../core/services/user.service';
       }
       mat-card {
         margin-bottom: 16px;
+        padding: 24px;
+      }
+      mat-card-title {
+        display: block;
+        line-height: 1.35;
+        margin-bottom: 20px;
       }
       @media (max-width: 900px) {
         .checkout-grid {
@@ -177,12 +183,12 @@ export class ProfileComponent {
     this.users.updateMe({ name, phone }).subscribe({
       next: () => {
         this.savingInfo.set(false);
-        this.snack.open('Đã cập nhật thông tin.', 'Đóng', { duration: 3000 });
+        this.snack.open('Profile updated.', 'Close', { duration: 3000 });
         this.auth.me().subscribe();
       },
       error: (err) => {
         this.savingInfo.set(false);
-        this.snack.open(err?.error?.error?.message ?? 'Cập nhật thất bại.', 'Đóng', { duration: 3000 });
+        this.snack.open(err?.error?.error?.message ?? 'Update failed.', 'Close', { duration: 3000 });
       },
     });
   }
@@ -195,11 +201,11 @@ export class ProfileComponent {
       next: () => {
         this.savingPass.set(false);
         this.passForm.reset();
-        this.snack.open('Đổi mật khẩu thành công. Hãy đăng nhập lại.', 'Đóng', { duration: 4000 });
+        this.snack.open('Password changed. Please sign in again.', 'Close', { duration: 4000 });
       },
       error: (err) => {
         this.savingPass.set(false);
-        this.snack.open(err?.error?.error?.message ?? 'Đổi mật khẩu thất bại.', 'Đóng', { duration: 3000 });
+        this.snack.open(err?.error?.error?.message ?? 'Failed to change password.', 'Close', { duration: 3000 });
       },
     });
   }
@@ -211,14 +217,14 @@ export class ProfileComponent {
         this.addrForm.reset();
         this.reloadAddresses();
       },
-      error: (err) => this.snack.open(err?.error?.error?.message ?? 'Thêm địa chỉ thất bại.', 'Đóng', { duration: 3000 }),
+      error: (err) => this.snack.open(err?.error?.error?.message ?? 'Failed to add address.', 'Close', { duration: 3000 }),
     });
   }
 
   removeAddress(id: string): void {
     this.addressesApi.remove(id).subscribe({
       next: () => this.reloadAddresses(),
-      error: (err) => this.snack.open(err?.error?.error?.message ?? 'Xóa địa chỉ thất bại.', 'Đóng', { duration: 3000 }),
+      error: (err) => this.snack.open(err?.error?.error?.message ?? 'Failed to delete address.', 'Close', { duration: 3000 }),
     });
   }
 

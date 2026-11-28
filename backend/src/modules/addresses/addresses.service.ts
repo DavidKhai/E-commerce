@@ -10,6 +10,32 @@ export class AddressesService {
     return this.prisma.address.findMany({ where: { userId }, orderBy: [{ isDefault: 'desc' }, { createdAt: 'desc' }] });
   }
 
+  /** Admin: liệt kê toàn bộ địa chỉ (kèm chủ sở hữu). */
+  async findAllAdmin(query: { page?: number; limit?: number; search?: string }) {
+    const page = query.page ?? 1;
+    const limit = Math.min(query.limit ?? 20, 100);
+    const where = query.search
+      ? {
+          OR: [
+            { receiverName: { contains: query.search, mode: 'insensitive' as const } },
+            { phone: { contains: query.search } },
+            { address: { contains: query.search, mode: 'insensitive' as const } },
+          ],
+        }
+      : {};
+    const [total, data] = await Promise.all([
+      this.prisma.address.count({ where }),
+      this.prisma.address.findMany({
+        where,
+        include: { user: { select: { id: true, email: true, fullName: true } } },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  }
+
   async create(userId: string, dto: CreateAddressDto) {
     return this.prisma.$transaction(async (tx) => {
       if (dto.isDefault) await tx.address.updateMany({ where: { userId }, data: { isDefault: false } });

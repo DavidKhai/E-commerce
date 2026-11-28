@@ -10,6 +10,7 @@ import { Category } from '../../core/models/category.model';
 import { Product, ProductQuery } from '../../core/models/product.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
+import { LoginPromptService } from '../../shared/services/login-prompt.service';
 import { CategoryService } from '../../core/services/category.service';
 import { ProductService } from '../../core/services/product.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
@@ -31,47 +32,51 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
     ProductCardComponent,
   ],
   template: `
-    <h1 class="page-title">Sản phẩm</h1>
+    <h1 class="page-title">Products</h1>
     <div class="toolbar-row">
-      <mat-form-field appearance="outline">
-        <mat-label>Tìm kiếm</mat-label>
-        <input matInput [(ngModel)]="filter.search" (keyup.enter)="apply()" placeholder="Tên sản phẩm..." />
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Search</mat-label>
+        <input matInput [(ngModel)]="filter.search" (keyup.enter)="apply()" placeholder="Product name..." />
       </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Danh mục</mat-label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Category</mat-label>
         <mat-select [(ngModel)]="filter.categoryId" (selectionChange)="apply()">
-          <mat-option value="">Tất cả</mat-option>
+          <mat-option value="">All</mat-option>
           @for (c of categories(); track c.id) {
             <mat-option [value]="c.id">{{ c.name }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Giá tối thiểu</mat-label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Min price</mat-label>
         <input matInput type="number" [(ngModel)]="filter.minPrice" (change)="apply()" min="0" />
       </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Giá tối đa</mat-label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Max price</mat-label>
         <input matInput type="number" [(ngModel)]="filter.maxPrice" (change)="apply()" min="0" />
       </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Sắp xếp</mat-label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Sort by</mat-label>
         <mat-select [(ngModel)]="filter.sort" (selectionChange)="apply()">
-          <mat-option value="newest">Mới nhất</mat-option>
-          <mat-option value="bestselling">Bán chạy</mat-option>
-          <mat-option value="price_asc">Giá tăng dần</mat-option>
-          <mat-option value="price_desc">Giá giảm dần</mat-option>
+          <mat-option value="newest">Newest</mat-option>
+          <mat-option value="bestselling">Best selling</mat-option>
+          <mat-option value="price_asc">Price: low to high</mat-option>
+          <mat-option value="price_desc">Price: high to low</mat-option>
         </mat-select>
       </mat-form-field>
-      <button mat-raised-button color="primary" (click)="apply()">Lọc</button>
+      <button mat-raised-button color="primary" (click)="apply()">Filter</button>
+      @if (hasActiveFilter()) {
+        <button mat-button (click)="resetFilters()">Clear filters</button>
+      }
+      <span class="muted">{{ total() }} products</span>
     </div>
 
     @if (loading()) {
-      <app-loading message="Đang tải sản phẩm..." />
+      <app-loading message="Loading products..." />
     } @else if (error()) {
       <app-empty-state icon="error" [message]="error()!" />
     } @else if (items().length === 0) {
-      <app-empty-state message="Không tìm thấy sản phẩm phù hợp." />
+      <app-empty-state message="No matching products found." />
     } @else {
       <div class="grid-products">
         @for (p of items(); track p.id) {
@@ -82,11 +87,29 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
         [length]="total()"
         [pageSize]="filter.limit"
         [pageIndex]="(filter.page ?? 1) - 1"
-        [pageSizeOptions]="[12, 24, 48]"
+        [pageSizeOptions]="[4]"
+        [hidePageSize]="true"
         (page)="onPage($event)"
       />
     }
   `,
+  styles: [
+    `
+      .grid-products {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      @media (max-width: 1100px) {
+        .grid-products {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 560px) {
+        .grid-products {
+          grid-template-columns: 1fr;
+        }
+      }
+    `,
+  ],
 })
 export class ProductListComponent {
   private readonly products = inject(ProductService);
@@ -95,6 +118,7 @@ export class ProductListComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly loginPrompt = inject(LoginPromptService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -107,7 +131,7 @@ export class ProductListComponent {
     categoryId: '',
     sort: 'newest',
     page: 1,
-    limit: 12,
+    limit: 4,
   };
 
   constructor() {
@@ -125,16 +149,36 @@ export class ProductListComponent {
     this.load();
   }
 
+  hasActiveFilter(): boolean {
+    return !!(this.filter.search || this.filter.categoryId || this.filter.minPrice != null || this.filter.maxPrice != null);
+  }
+
+  resetFilters(): void {
+    this.filter.search = '';
+    this.filter.categoryId = '';
+    this.filter.minPrice = undefined;
+    this.filter.maxPrice = undefined;
+    this.filter.page = 1;
+    this.load();
+  }
+
   onPage(e: PageEvent): void {
     this.filter.page = e.pageIndex + 1;
     this.filter.limit = e.pageSize;
     this.load();
   }
 
-  addToCart(p: Product): void {
-    const obs = this.cart.add(p.id, 1, this.auth.isLoggedIn());
+  async addToCart(p: Product): Promise<void> {
+    if (!this.auth.isLoggedIn()) {
+      if (!(await this.loginPrompt.ensureLogin())) return;
+      this.cart.add(p.id, 1, true)?.subscribe({
+        next: () => void this.router.navigate(['/cart']),
+        error: () => undefined,
+      });
+      return;
+    }
+    const obs = this.cart.add(p.id, 1, true);
     if (obs) obs.subscribe({ error: () => undefined });
-    else void this.router.navigate(['/cart']);
   }
 
   private load(): void {
@@ -147,7 +191,7 @@ export class ProductListComponent {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(err?.error?.error?.message ?? 'Không tải được sản phẩm.');
+        this.error.set(err?.error?.error?.message ?? 'Could not load products.');
         this.loading.set(false);
       },
     });

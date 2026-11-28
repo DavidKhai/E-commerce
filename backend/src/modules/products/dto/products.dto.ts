@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsIn,
@@ -33,6 +33,7 @@ export class UpdateProductDto {
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) stock?: number;
   @IsOptional() @IsString() categoryId?: string;
   @IsOptional() @IsBoolean() isActive?: boolean;
+  @IsOptional() @IsBoolean() isSaleDay?: boolean;
 }
 
 export class ListProductsQuery {
@@ -40,6 +41,10 @@ export class ListProductsQuery {
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) limit?: number = 20;
   @IsOptional() @IsString() search?: string;
   @IsOptional() @IsString() categoryId?: string;
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  isSaleDay?: boolean;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0) minPrice?: number;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0) maxPrice?: number;
   @IsOptional()
