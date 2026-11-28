@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "8821e0c1-a6af-44a2-bda6-cf8aa85d2492",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\candidate.json",
+  "output": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\order-flow.html",
+  "specification": {
+    "sha256": "b250f8a90789f4f7994d358bab9825505bf0bef365f2af181503543f4b433dae",
+    "bytes": 8574
+  },
+  "artifact": {
+    "sha256": "5dbc866d48779fa09ef141b0783311aae447ccd8b73d1a9cf7b92a73b13ba05a",
+    "bytes": 959446
+  }
+}

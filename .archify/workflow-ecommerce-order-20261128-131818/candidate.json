@@ -4,7 +4,13 @@
   "meta": {
     "title": "Luồng nghiệp vụ đặt hàng E-Commerce",
     "quality_profile": "showcase",
-    "output": ".archify/workflow-ecommerce-order-20261128-131818/order-flow.html"
+    "output": ".archify/workflow-ecommerce-order-20261128-131818/order-flow.html",
+    "repository": {
+      "url": "https://github.com/DavidKhai/E-commerce.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "6a8235e066203d04694bdd3749b5d0e077cce7d5"
+    }
   },
   "lanes": [
     { "id": "khach", "label": "Khách hàng (Angular)" },
@@ -21,11 +27,12 @@
   "nodes": [
     {
       "id": "browse",
+      "width": 132,
       "lane": "khach",
       "col": 0,
       "type": "frontend",
       "label": "Duyệt & tìm sản phẩm",
-      "sublabel": "lọc danh mục/giá, sắp xếp, phân trang",
+      "sublabel": "lọc, tìm kiếm, phân trang",
       "sources": [
         { "path": "frontend/src/app/features/products/product-list.component.ts", "line": 113, "end_line": 120 },
         { "path": "frontend/src/app/features/products/product-list.component.ts", "line": 140, "end_line": 147 }
@@ -33,11 +40,12 @@
     },
     {
       "id": "addcart",
+      "width": 132,
       "lane": "khach",
       "col": 1,
       "type": "frontend",
       "label": "Thêm vào giỏ",
-      "sublabel": "guest: localStorage; đã login: POST /cart/items",
+      "sublabel": "guest local; login POST",
       "sources": [
         { "path": "frontend/src/app/features/products/product-list.component.ts", "line": 134, "end_line": 138 },
         { "path": "frontend/src/app/core/services/cart.service.ts", "line": 56, "end_line": 69 }
@@ -45,11 +53,12 @@
     },
     {
       "id": "cartapi",
+      "width": 132,
       "lane": "api",
       "col": 1,
       "type": "backend",
       "label": "Cart API",
-      "sublabel": "giá lấy từ DB, chặn vượt tồn kho",
+      "sublabel": "giá từ DB; chặn vượt kho",
       "sources": [
         { "path": "backend/src/modules/cart/cart.service.ts", "line": 21, "end_line": 27 },
         { "path": "backend/src/modules/cart/cart.service.ts", "line": 50, "end_line": 60 }
@@ -57,11 +66,12 @@
     },
     {
       "id": "login",
+      "width": 132,
       "lane": "khach",
       "col": 2,
       "type": "frontend",
       "label": "Đăng nhập / đăng ký",
-      "sublabel": "cookie HttpOnly; gộp giỏ guest vào server",
+      "sublabel": "cookie HttpOnly; gộp giỏ",
       "sources": [
         { "path": "frontend/src/app/core/services/auth.service.ts", "line": 20, "end_line": 25 },
         { "path": "frontend/src/app/core/services/auth.service.ts", "line": 36, "end_line": 46 },
@@ -70,11 +80,12 @@
     },
     {
       "id": "checkout",
+      "width": 146,
       "lane": "khach",
       "col": 3,
       "type": "frontend",
       "label": "Checkout",
-      "sublabel": "địa chỉ + COD/BANKING; gửi Idempotency-Key",
+      "sublabel": "COD/BANKING+Idempotency-Key",
       "sources": [
         { "path": "frontend/src/app/features/checkout/checkout.component.ts", "line": 193, "end_line": 205 },
         { "path": "frontend/src/app/core/services/order.service.ts", "line": 10, "end_line": 14 }
@@ -82,11 +93,12 @@
     },
     {
       "id": "orderapi",
+      "width": 132,
       "lane": "api",
       "col": 3,
       "type": "backend",
       "label": "POST /orders",
-      "sublabel": "kiểm tra giỏ + địa chỉ; Idempotency-Key chống trùng",
+      "sublabel": "kiểm tra giỏ + địa chỉ",
       "sources": [
         { "path": "backend/src/modules/orders/orders.controller.ts", "line": 14, "end_line": 21 },
         { "path": "backend/src/modules/orders/orders.service.ts", "line": 26, "end_line": 36 }
@@ -94,11 +106,12 @@
     },
     {
       "id": "txnode",
+      "width": 132,
       "lane": "api",
       "col": 4,
       "type": "backend",
       "label": "Transaction đặt hàng",
-      "sublabel": "giá từ DB, trừ kho, snapshot tên+giá, xóa giỏ",
+      "sublabel": "trừ kho/snapshot/xóa giỏ",
       "tag": "nguyên tử",
       "sources": [
         { "path": "backend/src/modules/orders/orders.service.ts", "line": 38, "end_line": 48 },
@@ -108,11 +121,12 @@
     },
     {
       "id": "pg",
+      "width": 132,
       "lane": "db",
       "col": 4,
       "type": "database",
       "label": "PostgreSQL",
-      "sublabel": "Order + OrderItem snapshot + Payment; Decimal(12,2)",
+      "sublabel": "Order/OrderItem/Payment",
       "sources": [
         { "path": "backend/prisma/schema.prisma", "line": 163, "end_line": 184 },
         { "path": "backend/prisma/schema.prisma", "line": 186, "end_line": 198 },
@@ -121,22 +135,24 @@
     },
     {
       "id": "paynode",
+      "width": 132,
       "lane": "api",
-      "col": 4,
+      "col": 2,
       "type": "backend",
       "label": "Thu tiền COD/BANKING",
-      "sublabel": "UNPAID lúc tạo đơn; admin markPaid → PAID",
+      "sublabel": "UNPAID → markPaid → PAID",
       "sources": [
         { "path": "backend/src/modules/payments/payments.service.ts", "line": 28, "end_line": 44 }
       ]
     },
     {
       "id": "statusnode",
+      "width": 132,
       "lane": "api",
       "col": 5,
       "type": "backend",
       "label": "Trạng thái & hủy đơn",
-      "sublabel": "PENDING→…→COMPLETED; hủy hoàn kho; STAFF+ duyệt",
+      "sublabel": "PENDING→…; hủy hoàn kho",
       "sources": [
         { "path": "backend/src/modules/orders/orders.service.ts", "line": 126, "end_line": 135 },
         { "path": "backend/src/modules/orders/orders.service.ts", "line": 154, "end_line": 166 },
@@ -145,11 +161,12 @@
     },
     {
       "id": "track",
+      "width": 132,
       "lane": "khach",
       "col": 5,
       "type": "frontend",
       "label": "Theo dõi & hủy đơn",
-      "sublabel": "chỉ hủy khi PENDING/CONFIRMED",
+      "sublabel": "hủy khi PENDING/CONFIRMED",
       "sources": [
         { "path": "frontend/src/app/core/services/order.service.ts", "line": 20, "end_line": 26 },
         { "path": "backend/src/modules/orders/orders.service.ts", "line": 183, "end_line": 189 }
@@ -164,14 +181,12 @@
     { "id": "e_login_checkout", "from": "login", "to": "checkout", "label": "session cookie + gộp giỏ guest" },
     { "id": "e_checkout_order", "from": "checkout", "to": "orderapi", "label": "POST /orders + Idempotency-Key" },
     { "id": "e_order_tx", "from": "orderapi", "to": "txnode", "label": "giỏ OK + địa chỉ OK" },
-    { "id": "e_order_err", "from": "orderapi", "to": "checkout", "label": "giỏ trống / địa chỉ sai", "role": "error" },
+    { "id": "e_order_err", "from": "orderapi", "to": "checkout", "label": "giỏ trống / SP không bán / địa chỉ sai", "role": "error", "fromSide": "top", "toSide": "bottom" },
     { "id": "e_tx_pg", "from": "txnode", "to": "pg", "label": "ghi Order+items+Payment; trừ stock" },
     { "id": "e_tx_status", "from": "txnode", "to": "statusnode", "label": "đơn PENDING" },
-    { "id": "e_tx_pay", "from": "txnode", "to": "paynode", "label": "payment UNPAID", "role": "branch" },
-    { "id": "e_tx_err", "from": "txnode", "to": "checkout", "label": "hết hàng / ngừng bán", "role": "error" },
+    { "id": "e_tx_pay", "from": "txnode", "to": "paynode", "label": "payment UNPAID", "role": "branch", "route": "bottom-channel", "fromSide": "bottom", "toSide": "bottom", "labelSegment": 2 },
     { "id": "e_status_track", "from": "statusnode", "to": "track", "label": "xem / hủy đơn" },
-    { "id": "e_track_cancel", "from": "track", "to": "statusnode", "label": "hủy đơn → hoàn kho", "role": "return" },
-    { "id": "e_pay_track", "from": "paynode", "to": "track", "label": "trạng thái TT hiện ở đơn", "role": "async" }
+    { "id": "e_track_cancel", "from": "track", "to": "statusnode", "label": "hủy đơn → hoàn kho", "role": "return" }
   ],
   "cards": [
     {
@@ -185,9 +200,10 @@
     },
     {
       "dot": "amber",
-      "title": "Hủy & hoàn kho",
+      "title": "Trạng thái, hủy & phân quyền",
       "items": [
-        "Chỉ hủy PENDING/CONFIRMED; hủy xong hoàn stock trong cùng transaction",
+        "Luồng chuẩn: PENDING→CONFIRMED→SHIPPING→COMPLETED; STAFF+ duyệt đơn admin",
+        "Customer chỉ hủy đơn của mình khi PENDING/CONFIRMED; hủy xong hoàn stock trong cùng transaction",
         "Hủy 2 lần vẫn 1 kết quả (idempotent); retry đặt hàng không trùng nhờ Idempotency-Key"
       ]
     }

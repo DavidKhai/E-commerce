@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\my-code\\.archify\\workflow-frontend-muahang-20261128-140108\\candidate.json",
+    "sha256": "ec536d9952e5002c36f544d370603ff610762fe986ea1fd0842201108660e97c",
+    "bytes": 6666
+  },
+  "artifact": {
+    "path": "D:\\my-code\\.archify\\workflow-frontend-muahang-20261128-140108\\frontend-flow.html",
+    "sha256": "8f56a0a70189dac191e2ec57ac88bde8022e4e78fd17303c508c1b015b2b93b2",
+    "bytes": 952217
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\my-code\\.archify\\workflow-frontend-muahang-20261128-140108\\frontend-flow.finalize.json",
+    "summaryReceipt": "D:\\my-code\\.archify\\workflow-frontend-muahang-20261128-140108\\frontend-flow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\my-code\\.archify\\workflow-frontend-muahang-20261128-140108\\frontend-flow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "6a8235e066203d04694bdd3749b5d0e077cce7d5",
+    "count": 17
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.2",
+    "availableVersion": "3.3.2",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-28T06:23:50.543Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3740,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

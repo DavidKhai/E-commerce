@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "command": "deliver",
-  "status": "pending",
-  "receiptId": "0cf4c419-7478-4920-b246-cf56757c1208",
-  "input": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\candidate.json",
-  "output": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\order-flow.html"
-}

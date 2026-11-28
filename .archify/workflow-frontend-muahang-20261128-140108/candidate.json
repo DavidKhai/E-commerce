@@ -1,0 +1,174 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Luồng mua hàng trên Frontend (Angular)",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-frontend-muahang-20261128-140108/frontend-flow.html",
+    "repository": {
+      "url": "https://github.com/DavidKhai/E-commerce.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "6a8235e066203d04694bdd3749b5d0e077cce7d5"
+    }
+  },
+  "lanes": [
+    { "id": "user", "label": "Khách hàng" },
+    { "id": "ui", "label": "Giao diện (Components)" },
+    { "id": "svc", "label": "Dịch vụ FE (Services)" }
+  ],
+  "phases": [
+    { "id": "xemhang", "label": "Xem hàng", "fromCol": 0, "toCol": 1 },
+    { "id": "giohang", "label": "Giỏ & phiên", "fromCol": 2, "toCol": 2 },
+    { "id": "dathang", "label": "Đặt & theo dõi", "fromCol": 3, "toCol": 4 }
+  ],
+  "mainPath": ["khach", "browse", "detail", "cartsvc", "cartui", "authsvc", "checkout", "ordersvc", "track"],
+  "nodes": [
+    {
+      "id": "khach",
+      "lane": "user",
+      "col": 0,
+      "type": "external",
+      "label": "Khách hàng",
+      "sublabel": "mở shop, duyệt mua",
+      "width": 132
+    },
+    {
+      "id": "browse",
+      "lane": "ui",
+      "col": 0,
+      "type": "frontend",
+      "label": "Duyệt & tìm kiếm",
+      "sublabel": "lọc, tìm kiếm, phân trang",
+      "width": 132,
+      "sources": [
+        { "path": "frontend/src/app/features/products/product-list.component.ts", "line": 113, "end_line": 121 },
+        { "path": "frontend/src/app/features/products/product-list.component.ts", "line": 140, "end_line": 147 }
+      ]
+    },
+    {
+      "id": "detail",
+      "lane": "ui",
+      "col": 1,
+      "type": "frontend",
+      "label": "Xem chi tiết",
+      "sublabel": "giá KM, tồn kho, chọn SL",
+      "width": 132,
+      "sources": [
+        { "path": "frontend/src/app/features/products/product-detail.component.ts", "line": 124, "end_line": 136 },
+        { "path": "frontend/src/app/features/products/product-detail.component.ts", "line": 138, "end_line": 143 }
+      ]
+    },
+    {
+      "id": "cartsvc",
+      "lane": "svc",
+      "col": 1,
+      "type": "frontend",
+      "label": "Giỏ hàng (store)",
+      "sublabel": "guest local; login POST giỏ",
+      "width": 132,
+      "sources": [
+        { "path": "frontend/src/app/core/services/cart.service.ts", "line": 56, "end_line": 69 },
+        { "path": "frontend/src/app/core/services/cart.service.ts", "line": 71, "end_line": 84 },
+        { "path": "frontend/src/app/core/services/cart.service.ts", "line": 86, "end_line": 96 }
+      ]
+    },
+    {
+      "id": "cartui",
+      "lane": "ui",
+      "col": 2,
+      "type": "frontend",
+      "label": "Trang giỏ hàng",
+      "sublabel": "sửa SL, xóa, xem tổng",
+      "width": 132,
+      "sources": [
+        { "path": "frontend/src/app/core/services/cart.service.ts", "line": 86, "end_line": 96 },
+        { "path": "frontend/src/app/core/services/cart.service.ts", "line": 98, "end_line": 102 }
+      ]
+    },
+    {
+      "id": "authsvc",
+      "lane": "svc",
+      "col": 2,
+      "type": "frontend",
+      "label": "Đăng nhập & phiên",
+      "sublabel": "cookie HttpOnly; me() restore",
+      "width": 132,
+      "sources": [
+        { "path": "frontend/src/app/core/services/auth.service.ts", "line": 20, "end_line": 25 },
+        { "path": "frontend/src/app/core/services/auth.service.ts", "line": 36, "end_line": 46 },
+        { "path": "frontend/src/app/app.config.ts", "line": 11, "end_line": 14 }
+      ]
+    },
+    {
+      "id": "checkout",
+      "lane": "ui",
+      "col": 3,
+      "type": "frontend",
+      "label": "Checkout",
+      "sublabel": "COD/BANKING+Idempotency-Key",
+      "width": 146,
+      "sources": [
+        { "path": "frontend/src/app/features/checkout/checkout.component.ts", "line": 188, "end_line": 191 },
+        { "path": "frontend/src/app/features/checkout/checkout.component.ts", "line": 193, "end_line": 205 }
+      ]
+    },
+    {
+      "id": "ordersvc",
+      "lane": "svc",
+      "col": 3,
+      "type": "frontend",
+      "label": "Đặt/hủy/xem đơn",
+      "sublabel": "Idempotency-Key; scope=all",
+      "width": 132,
+      "sources": [
+        { "path": "frontend/src/app/core/services/order.service.ts", "line": 10, "end_line": 14 },
+        { "path": "frontend/src/app/core/services/order.service.ts", "line": 16, "end_line": 26 }
+      ]
+    },
+    {
+      "id": "track",
+      "lane": "ui",
+      "col": 4,
+      "type": "frontend",
+      "label": "Theo dõi & hủy đơn",
+      "sublabel": "hủy khi PENDING/CONFIRMED",
+      "width": 132,
+      "sources": [
+        { "path": "frontend/src/app/core/services/order.service.ts", "line": 16, "end_line": 26 }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "e_khach_browse", "from": "khach", "to": "browse", "label": "mở trang chủ/sản phẩm" },
+    { "id": "e_browse_detail", "from": "browse", "to": "detail", "label": "xem chi tiết (slug)" },
+    { "id": "e_browse_cart", "from": "browse", "to": "cartsvc", "label": "thêm nhanh từ card", "role": "branch" },
+    { "id": "e_detail_cart", "from": "detail", "to": "cartsvc", "label": "thêm SL (kẹp tồn kho)" },
+    { "id": "e_cartsvc_cartui", "from": "cartsvc", "to": "cartui", "label": "signal giỏ: SL/tổng" },
+    { "id": "e_cartui_auth", "from": "cartui", "to": "authsvc", "label": "chưa login", "role": "branch" },
+    { "id": "e_cartui_checkout", "from": "cartui", "to": "checkout", "label": "đã login: tiếp tục", "role": "branch" },
+    { "id": "e_auth_checkout", "from": "authsvc", "to": "checkout", "label": "session + gộp giỏ" },
+    { "id": "e_checkout_order", "from": "checkout", "to": "ordersvc", "label": "POST /orders + Idempotency-Key" },
+    { "id": "e_ordersvc_track", "from": "ordersvc", "to": "track", "label": "xem chi tiết đơn" },
+    { "id": "e_track_order", "from": "track", "to": "ordersvc", "label": "hủy đơn", "role": "return" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Trạng thái FE (signals + cookie)",
+      "items": [
+        "APP_INITIALIZER gọi me() restore session lúc khởi động; 401 coi như khách",
+        "Mọi /api gắn withCredentials (cookie HttpOnly); 401 → về /auth/login",
+        "Guest dùng localStorage, login xong gộp vào server"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Bảo vệ route (guards)",
+      "items": [
+        "authGuard: giỏ/checkout/đơn hàng/tài khoản; guestGuard: auth/*",
+        "adminGuard + superAdmin: khu admin (BE kiểm tra lại bằng RolesGuard)"
+      ]
+    }
+  ]
+}

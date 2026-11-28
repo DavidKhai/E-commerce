@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "60bffe4b-ae2a-439d-8661-a20ba74366a5",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\my-code\\.archify\\workflow-frontend-muahang-20261128-140108\\candidate.json",
+  "output": "D:\\my-code\\.archify\\workflow-frontend-muahang-20261128-140108\\frontend-flow.html",
+  "specification": {
+    "sha256": "ec536d9952e5002c36f544d370603ff610762fe986ea1fd0842201108660e97c",
+    "bytes": 6666
+  },
+  "artifact": {
+    "sha256": "8f56a0a70189dac191e2ec57ac88bde8022e4e78fd17303c508c1b015b2b93b2",
+    "bytes": 952217
+  }
+}
