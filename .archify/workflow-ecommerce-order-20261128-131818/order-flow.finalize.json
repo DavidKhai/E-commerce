@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "startedAt": "2026-11-28T06:23:50.380Z",
+  "specification": {
+    "path": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\candidate.json",
+    "sha256": "3423df59ebfcae25f487462d7883968ef832880e3ee6103ce58e84f8cb064c89",
+    "bytes": 8337
+  },
+  "artifact": {
+    "path": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\order-flow.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\phann\\.config\\muse\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "workflow",
+        "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\candidate.json",
+        "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\order-flow.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\my-code",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "0cf4c419-7478-4920-b246-cf56757c1208",
+        "stage": "render",
+        "type": "workflow",
+        "input": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\candidate.json",
+        "output": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\order-flow.html",
+        "error": "Repository evidence requires /meta/repository.",
+        "diagnostics": [
+          {
+            "code": "repository-evidence/repository-required",
+            "severity": "error",
+            "message": "Repository evidence requires /meta/repository.",
+            "subject": {
+              "surface": "repository-evidence",
+              "path": "/meta/repository",
+              "diagramType": "workflow",
+              "collection": "nodes"
+            },
+            "evidence": {},
+            "supportedFixes": [
+              "add the pinned repository metadata or remove /nodes sources"
+            ]
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "repository-evidence/repository-required",
+      "severity": "error",
+      "message": "Repository evidence requires /meta/repository.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/meta/repository",
+        "diagramType": "workflow",
+        "collection": "nodes"
+      },
+      "evidence": {},
+      "supportedFixes": [
+        "add the pinned repository metadata or remove /nodes sources"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\order-flow.finalize.json",
+    "summaryReceipt": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\order-flow.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-11-28T06:23:51.072Z",
+  "durationMs": 692,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.2",
+    "availableVersion": "3.3.2",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-28T06:23:50.543Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

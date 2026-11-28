@@ -1,0 +1,121 @@
+// Design System: E-Commerce (Angular Material M3 + SCSS).
+// Colors / Typography / Spacing / Radius / Shadows dung chung toan app.
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$theme: mat.define-theme(
+  (
+    color: (
+      theme-type: light,
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: (
+      brand-family: 'Roboto, sans-serif',
+    ),
+    density: (
+      scale: 0,
+    ),
+  )
+);
+
+:root {
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --gap-md: 16px;
+  --gap-lg: 24px;
+  --gap-xl: 32px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --color-danger: #b00020;
+  --color-success: #2e7d32;
+  --color-muted: rgba(0, 0, 0, 0.6);
+}
+
+html {
+  @include mat.all-component-themes($theme);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: #fafafa;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.grid-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--gap-md);
+}
+
+.page-title {
+  margin: 8px 0 16px;
+}
+
+.error-text {
+  color: var(--color-danger);
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--gap-md);
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.card-narrow {
+  max-width: 480px;
+  margin: 32px auto;
+  padding: 8px;
+}
+
+.price {
+  font-weight: 600;
+}
+
+.price-old {
+  text-decoration: line-through;
+  color: var(--color-muted);
+  margin-left: 8px;
+  font-weight: 400;
+}
+
+.badge-sale {
+  background: var(--color-danger);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  font-size: 12px;
+  margin-left: 8px;
+}

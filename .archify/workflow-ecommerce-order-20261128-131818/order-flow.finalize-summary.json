@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\candidate.json",
+    "sha256": "3423df59ebfcae25f487462d7883968ef832880e3ee6103ce58e84f8cb064c89",
+    "bytes": 8337
+  },
+  "artifact": {
+    "path": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\order-flow.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "repository-evidence/repository-required",
+      "severity": "error",
+      "message": "Repository evidence requires /meta/repository.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/meta/repository",
+        "diagramType": "workflow",
+        "collection": "nodes"
+      },
+      "supportedFixes": [
+        "add the pinned repository metadata or remove /nodes sources"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\order-flow.finalize.json",
+    "summaryReceipt": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\order-flow.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.2",
+    "availableVersion": "3.3.2",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-28T06:23:50.543Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 692,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "D:\\my-code\\.archify\\workflow-ecommerce-order-20261128-131818\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}
