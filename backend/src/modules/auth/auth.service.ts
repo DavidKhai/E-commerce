@@ -83,9 +83,10 @@ export class AuthService {
     res.clearCookie(names.refresh, { path: '/api/auth' });
   }
 
-  private signAccess(userId: string, email: string, roles: string[]) {
+  /** jti = id cua refresh-token session cap kem: revoke session -> access token het hieu luc ngay. */
+  private signAccess(userId: string, email: string, roles: string[], jti: string) {
     return this.jwt.sign(
-      { sub: userId, email, roles },
+      { sub: userId, email, roles, jti },
       { secret: this.config.getOrThrow('app.accessSecret'), expiresIn: 900 },
     );
   }
@@ -118,8 +119,8 @@ export class AuthService {
       include: { userRoles: { include: { role: true } } },
     });
     const roles = user.userRoles.map((ur) => ur.role.name);
-    const access = this.signAccess(user.id, user.email, roles);
     const refresh = await this.issueRefresh(user.id);
+    const access = this.signAccess(user.id, user.email, roles, refresh.record.id);
     this.setCookies(res, access, refresh.token, refresh.expiresAt, this.cookiesFor(origin));
     return { user: toAuthUser(user) };
   }
@@ -133,8 +134,8 @@ export class AuthService {
     const ok = await bcrypt.compare(dto.password, user.passwordHash);
     if (!ok) throw new UnauthorizedException('Email hoac mat khau khong dung.');
     const roles = user.userRoles.map((ur) => ur.role.name);
-    const access = this.signAccess(user.id, user.email, roles);
     const refresh = await this.issueRefresh(user.id);
+    const access = this.signAccess(user.id, user.email, roles, refresh.record.id);
     this.setCookies(res, access, refresh.token, refresh.expiresAt, this.cookiesFor(origin));
     return { user: toAuthUser(user) };
   }
@@ -185,7 +186,7 @@ export class AuthService {
       where: { id: stored.id },
       data: { revokedAt: new Date(), replacedById: next.record.id },
     });
-    const access = this.signAccess(user.id, user.email, roles);
+    const access = this.signAccess(user.id, user.email, roles, next.record.id);
     this.setCookies(res, access, next.token, next.expiresAt, names);
     return { user: toAuthUser(user) };
   }

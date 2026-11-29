@@ -1,0 +1,65 @@
+<h1 class="page-title">{{ 'Products' | t }}</h1>
+<div class="toolbar-row">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'Search' | t }}</mat-label>
+    <input
+      matInput
+      [(ngModel)]="filter.search"
+      (keyup.enter)="apply()"
+      [placeholder]="'Product name...' | t"
+    />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'Category' | t }}</mat-label>
+    <mat-select [(ngModel)]="filter.categoryId" (selectionChange)="apply()">
+      <mat-option value="">{{ 'All' | t }}</mat-option>
+      @for (c of categories(); track c.id) {
+        <mat-option [value]="c.id">{{ c.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'Min price' | t }}</mat-label>
+    <input matInput type="number" [(ngModel)]="filter.minPrice" (change)="apply()" min="0" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'Max price' | t }}</mat-label>
+    <input matInput type="number" [(ngModel)]="filter.maxPrice" (change)="apply()" min="0" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'Sort by' | t }}</mat-label>
+    <mat-select [(ngModel)]="filter.sort" (selectionChange)="apply()">
+      <mat-option value="newest">{{ 'Newest' | t }}</mat-option>
+      <mat-option value="bestselling">{{ 'Best selling' | t }}</mat-option>
+      <mat-option value="price_asc">{{ 'Price: low to high' | t }}</mat-option>
+      <mat-option value="price_desc">{{ 'Price: high to low' | t }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <button mat-raised-button color="primary" (click)="apply()">{{ 'Filter' | t }}</button>
+  @if (hasActiveFilter()) {
+    <button mat-button (click)="resetFilters()">{{ 'Clear filters' | t }}</button>
+  }
+  <span class="muted">{{ total() }} {{ 'products' | t }}</span>
+</div>
+
+@if (loading()) {
+  <app-loading message="Loading products..." />
+} @else if (error()) {
+  <app-empty-state icon="error" [message]="error()!" />
+} @else if (items().length === 0) {
+  <app-empty-state message="No matching products found." />
+} @else {
+  <div class="grid-products">
+    @for (p of items(); track p.id) {
+      <app-product-card [product]="p" (add)="addToCart($event)" />
+    }
+  </div>
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="filter.limit"
+    [pageIndex]="(filter.page ?? 1) - 1"
+    [pageSizeOptions]="[4]"
+    [hidePageSize]="true"
+    (page)="onPage($event)"
+  />
+}

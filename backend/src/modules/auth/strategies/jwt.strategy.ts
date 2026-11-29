@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { Request } from 'express';
@@ -9,6 +9,8 @@ import { cookieNames } from '../cookies';
 export interface JwtPayload {
   sub: string;
   email: string;
+  /** Id cua refresh-token session cap kem access token (co tu ban phat hanh moi). */
+  jti?: string;
 }
 
 /** Doc access JWT tu HttpOnly cookie. Nap roles that tu DB (khong tin client). */
@@ -44,6 +46,26 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       include: { userRoles: { include: { role: true } } },
     });
     if (!user || user.status !== 'ACTIVE') return null;
-    return { id: user.id, email: user.email, roles: user.userRoles.map((ur) => ur.role.name) };
+    // Revoke co hieu luc ngay ca khi access token chua het han: access token gan
+    // voi 1 refresh-token session (jti). Session bi thu hoi/het han -> 401 de
+    // client tu dang xuat (F5 hay goi API tiep theo deu bi day ve trang login).
+    if (payload.jti) {
+      const session = await this.prisma.refreshToken.findUnique({ where: { id: payload.jti } });
+      if (!session || session.userId !== user.id || session.revokedAt || session.expiresAt < new Date()) {
+        throw new UnauthorizedException('Phien dang nhap het han.');
+      }
+    } else {
+      // Access token cu (cap truoc khi co jti): chap nhan neu user con it nhat 1 refresh token kha dung.
+      const usable = await this.prisma.refreshToken.count({
+        where: { userId: user.id, revokedAt: null, expiresAt: { gt: new Date() } },
+      });
+      if (usable === 0) throw new UnauthorizedException('Phien dang nhap het han.');
+    }
+    return {
+      id: user.id,
+      email: user.email,
+      roles: user.userRoles.map((ur) => ur.role.name),
+      ...(payload.jti ? { jti: payload.jti } : {}),
+    };
   }
 }

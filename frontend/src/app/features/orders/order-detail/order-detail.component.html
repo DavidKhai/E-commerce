@@ -1,0 +1,53 @@
+@if (loading()) {
+  <app-loading message="Loading order..." />
+} @else if (error()) {
+  <app-empty-state icon="error" [message]="error()!">
+    <a [routerLink]="'/orders' | lang">{{ 'Back to list' | t }}</a>
+  </app-empty-state>
+} @else if (order(); as o) {
+  <nav class="crumbs" [attr.aria-label]="'Breadcrumb' | t">
+    <a [routerLink]="'/home' | lang">{{ 'Home' | t }}</a>
+    <span aria-hidden="true">›</span>
+    <a [routerLink]="'/orders' | lang">{{ 'Orders' | t }}</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">#{{ o.orderCode ?? o.id.slice(0, 8) }}</span>
+  </nav>
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">{{ 'Order' | t }} #{{ o.orderCode ?? o.id.slice(0, 8) }}</h1>
+      <p class="muted status-line">
+        {{ 'Status' | t }}: {{ (ORDER_STATUS_LABEL[o.status] ?? o.status) | t }}
+      </p>
+    </div>
+    @if (o.status === 'PENDING' || o.status === 'CONFIRMED') {
+      <button mat-raised-button color="warn" class="cancel-btn" (click)="cancel(o.id)">
+        {{ 'Cancel order' | t }}
+      </button>
+    }
+  </div>
+  <mat-card>
+    <mat-card-content>
+      @for (it of o.items; track it.id) {
+        <div class="toolbar-row order-item-row">
+          <img
+            class="item-thumb"
+            [src]="it.product?.image || 'https://via.placeholder.com/96x96?text=No+Image'"
+            [alt]="itemName(it)"
+            loading="lazy"
+          />
+          <span>{{ itemName(it) }} × {{ it.quantity }}</span>
+          <span class="spacer"></span>
+          <span class="price">{{ itemTotal(it) | vnd }}</span>
+        </div>
+      }
+      <hr />
+      <p>
+        {{ 'Shipping fee' | t }}: <span class="price">{{ NumberRef(o.shippingFee) | vnd }}</span>
+      </p>
+      <p>
+        {{ 'Total' | t }}: <span class="price">{{ totalOf(o) | vnd }}</span>
+      </p>
+      <p class="muted">{{ 'Payment' | t }}: {{ o.payment?.method }} — {{ o.paymentStatus }}</p>
+    </mat-card-content>
+  </mat-card>
+}

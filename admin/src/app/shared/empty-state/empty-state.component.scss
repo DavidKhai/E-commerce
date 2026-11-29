@@ -1,0 +1,27 @@
+.empty-wrap {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--admin-muted);
+  background: var(--admin-surface);
+  border: 1px dashed var(--admin-border-strong);
+  border-radius: var(--admin-radius);
+}
+.empty-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--admin-surface-2);
+  margin-bottom: 12px;
+}
+.empty-icon {
+  font-size: 30px;
+  width: 30px;
+  height: 30px;
+  color: var(--admin-faint);
+}
+.empty-message {
+  margin: 0;
+}

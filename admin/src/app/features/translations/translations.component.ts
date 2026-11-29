@@ -7,111 +7,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
-import { ConfirmDialogComponent } from '../../shared/confirm-dialog.component';
-import { EmptyStateComponent } from '../../shared/empty-state.component';
-import { LoadingComponent } from '../../shared/loading.component';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
+import { LoadingComponent } from '../../shared/loading/loading.component';
 import { AdminLanguage, LanguagesApiService, TranslationRow } from '../languages/languages.service';
 
 @Component({
   selector: 'app-translation-dialog',
   standalone: true,
   imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule],
-  template: `
-    <h2 mat-dialog-title>{{ data.isNew ? 'Add translation key' : 'Edit translation' }}</h2>
-    <mat-dialog-content>
-      <form [formGroup]="form" class="dlg-grid" novalidate>
-        <div class="field">
-          <label for="dlg-t-key">Key (English text)</label>
-          <input
-            id="dlg-t-key"
-            class="pill-input"
-            formControlName="key"
-            [readonly]="!data.isNew"
-            autocomplete="off"
-            placeholder="Add to cart"
-          />
-          <p class="field-hint">Key chính là text tiếng Anh gốc trong frontend, vd: Add to cart.</p>
-        </div>
-        <div class="field">
-          <label for="dlg-t-value">Value ({{ data.languageCode }})</label>
-          <textarea id="dlg-t-value" class="pill-area" formControlName="value" rows="3"></textarea>
-          @if (form.controls.value.touched && form.controls.value.invalid) {
-            <p class="field-error" role="alert">Value is required</p>
-          }
-        </div>
-      </form>
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button (click)="ref.close()">Cancel</button>
-      <button mat-flat-button color="primary" class="save-btn" [disabled]="form.invalid" (click)="save()">Save</button>
-    </mat-dialog-actions>
-  `,
-  styles: [
-    `
-      .dlg-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 16px;
-        padding-top: 4px;
-      }
-      .field label {
-        display: block;
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--admin-text);
-        margin-bottom: 8px;
-      }
-      .pill-input {
-        width: 100%;
-        box-sizing: border-box;
-        height: 52px;
-        border: 1px solid var(--admin-border);
-        border-radius: 999px;
-        background: var(--admin-surface);
-        padding: 0 20px;
-        font: inherit;
-        font-size: 14px;
-        color: var(--admin-text);
-      }
-      .pill-input:read-only {
-        background: var(--admin-surface-2);
-        color: var(--admin-muted);
-      }
-      .pill-input:focus,
-      .pill-area:focus {
-        outline: 2px solid var(--admin-accent);
-        outline-offset: 2px;
-        border-color: var(--admin-accent);
-      }
-      .pill-area {
-        width: 100%;
-        box-sizing: border-box;
-        border: 1px solid var(--admin-border);
-        border-radius: 16px;
-        background: var(--admin-surface);
-        padding: 14px 20px;
-        font: inherit;
-        font-size: 14px;
-        color: var(--admin-text);
-        resize: vertical;
-        min-height: 88px;
-      }
-      .field-error {
-        margin: 8px 4px 0;
-        font-size: 13px;
-        color: #b42318;
-      }
-      .field-hint {
-        margin: 8px 4px 0;
-        font-size: 13px;
-        color: var(--admin-muted);
-      }
-      .save-btn {
-        border-radius: 999px !important;
-        padding: 0 32px;
-      }
-    `,
-  ],
+  templateUrl: './translation-dialog.component.html',
+  styleUrl: './translation-dialog.component.scss',
 })
 export class TranslationDialogComponent {
   readonly ref = inject<MatDialogRef<TranslationDialogComponent, { key: string; value: string } | undefined>>(
@@ -146,93 +52,8 @@ export class TranslationDialogComponent {
     LoadingComponent,
     EmptyStateComponent,
   ],
-  template: `
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a routerLink="/dashboard">Home</a>
-      <span aria-hidden="true">›</span>
-      <span aria-current="page">Translations</span>
-    </nav>
-    <div class="page-head products-head">
-      <div>
-        <h1 class="page-title">Translations</h1>
-        <p class="page-subtitle">{{ keys().length }} keys · {{ languageCode() }}</p>
-      </div>
-      <div class="head-actions">
-        <button mat-flat-button color="primary" class="add-btn" (click)="openDialog(null)">
-          <mat-icon aria-hidden="true">add</mat-icon>
-          Add key
-        </button>
-      </div>
-    </div>
-    <mat-card class="table-card">
-      <div class="filter-bar">
-        <span class="fselect-wrap">
-          <select
-            class="fselect"
-            aria-label="Choose language"
-            [value]="languageCode()"
-            (change)="onLanguage($any($event.target).value)"
-          >
-            @for (l of languages(); track l.id) {
-              <option [value]="l.code" [selected]="l.code === languageCode()">
-                {{ l.name }} ({{ l.code }})
-              </option>
-            }
-          </select>
-          <mat-icon aria-hidden="true">expand_more</mat-icon>
-        </span>
-        @if (!loading() && languages().length === 0) {
-          <span class="muted">Create a language first.</span>
-        }
-      </div>
-      @if (loading()) {
-        <app-loading message="Loading translations..." />
-      } @else if (rows().length === 0) {
-        <app-empty-state message="No translation keys yet." />
-      } @else {
-          <div class="table-scroll">
-            <table mat-table [dataSource]="rows()">
-              <ng-container matColumnDef="key">
-                <th mat-header-cell *matHeaderCellDef>Key</th>
-                <td mat-cell *matCellDef="let r" class="mono">{{ r.key }}</td>
-              </ng-container>
-              <ng-container matColumnDef="value">
-                <th mat-header-cell *matHeaderCellDef>Value</th>
-                <td mat-cell *matCellDef="let r">{{ r.value }}</td>
-              </ng-container>
-              <ng-container matColumnDef="actions">
-                <th mat-header-cell *matHeaderCellDef class="actions-head">Actions</th>
-                <td mat-cell *matCellDef="let r" class="row-actions">
-                  <button mat-icon-button class="act-edit" (click)="openDialog(r)" [attr.aria-label]="'Edit ' + r.key">
-                    <img src="images/edit.svg" alt="" aria-hidden="true" class="act-edit-img" />
-                  </button>
-                  <button mat-icon-button class="act-delete" (click)="remove(r)" [attr.aria-label]="'Delete ' + r.key">
-                    <img src="images/delete.svg" alt="" aria-hidden="true" class="act-delete-img" />
-                  </button>
-                </td>
-              </ng-container>
-              <tr mat-header-row *matHeaderRowDef="columns"></tr>
-              <tr mat-row *matRowDef="let row; columns: columns"></tr>
-            </table>
-          </div>
-      }
-    </mat-card>
-  `,
-  styles: [
-    `
-      .products-head {
-        align-items: center;
-      }
-      .mono {
-        font-family: ui-monospace, monospace;
-        font-size: 13px;
-      }
-      .row-actions,
-      .actions-head {
-        text-align: center;
-      }
-    `,
-  ],
+  templateUrl: './translations.component.html',
+  styleUrl: './translations.component.scss',
 })
 export class TranslationsComponent {
   private readonly langs = inject(LanguagesApiService);
@@ -250,8 +71,9 @@ export class TranslationsComponent {
     this.langs
       .list()
       .then((langs) => {
-        this.languages.set(langs);
-        const first = langs.find((l) => l.isActive) ?? langs[0];
+        const active = langs.filter((l) => l.isActive);
+        this.languages.set(active);
+        const first = active[0];
         if (first) {
           this.languageCode.set(first.code);
           void this.load();

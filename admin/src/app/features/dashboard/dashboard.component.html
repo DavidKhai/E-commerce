@@ -1,0 +1,207 @@
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Store performance at a glance</p>
+  </div>
+  <a mat-flat-button color="primary" routerLink="/orders">
+    <mat-icon aria-hidden="true">receipt_long</mat-icon>
+    View orders
+  </a>
+</div>
+@if (loading()) {
+  <app-loading message="Loading statistics..." />
+} @else if (error()) {
+  <app-empty-state icon="error" [message]="error()!" />
+} @else if (data(); as d) {
+  <div class="phil-grid">
+    <mat-card class="analytics">
+      <div class="card-title-row">
+        <h2>Sales Analytics</h2>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi">
+          <span class="kpi-label">Revenue</span>
+          <strong class="kpi-value">{{ d.revenue | vnd }}</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Orders</span>
+          <strong class="kpi-value">{{ d.ordersCount }}</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Products</span>
+          <strong class="kpi-value">{{ d.productsCount }}</strong>
+        </div>
+      </div>
+      @if (d.topProducts.length > 0) {
+        <svg
+          class="area-chart"
+          viewBox="0 0 600 220"
+          preserveAspectRatio="none"
+          role="img"
+          [attr.aria-label]="'Revenue by top product: ' + topSummary(d)"
+        >
+          <polygon [attr.points]="areaPoints(d)" class="area-fill" />
+          <polyline [attr.points]="linePoints(d)" class="area-line" />
+          @for (pt of areaDots(d); track $index) {
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="3.5" class="area-dot" />
+          }
+        </svg>
+        <div class="axis-labels" aria-hidden="true">
+          @for (p of d.topProducts.slice(0, 6); track $index) {
+            <span [title]="p.name">{{ p.name }}</span>
+          }
+        </div>
+      } @else {
+        <p class="muted">No sales data yet.</p>
+      }
+    </mat-card>
+
+    <mat-card class="top5">
+      <h2>Top 5 Products</h2>
+      @if (d.topProducts.length > 0) {
+        <div class="donut-row">
+          <div
+            class="donut"
+            role="img"
+            [attr.aria-label]="'Top products by quantity: ' + topSummary(d)"
+            [style.background]="donutBackground(topQtys(d))"
+          >
+            <div class="donut-hole"></div>
+          </div>
+          <ul class="legend">
+            @for (p of d.topProducts.slice(0, 5); track $index) {
+              <li>
+                <span class="dot" [style.background]="palette($index)"></span>
+                <span class="legend-name" [title]="p.name">{{ p.name }}</span>
+                <span class="legend-val">{{ topPct(d, p.quantity) }}%</span>
+              </li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <p class="muted">No sales yet.</p>
+      }
+    </mat-card>
+
+    <mat-card class="earnings">
+      <h2>Earnings By Item Type</h2>
+      @if (d.topProducts.length > 0) {
+        <div class="donut-row">
+          <div
+            class="pie"
+            role="img"
+            [attr.aria-label]="'Revenue share by product: ' + revenueSummary(d)"
+            [style.background]="donutBackground(topRevenues(d))"
+          ></div>
+          <ul class="legend">
+            @for (p of d.topProducts.slice(0, 5); track $index) {
+              <li>
+                <span class="dot" [style.background]="palette($index)"></span>
+                <span class="legend-name" [title]="p.name">{{ p.name }}</span>
+                <span class="legend-val">{{ p.revenue | vnd }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <p class="muted">No sales yet.</p>
+      }
+    </mat-card>
+
+    <div class="mini-col">
+      <mat-card class="mini">
+        <div>
+          <div class="mini-value">{{ d.ordersCount }}</div>
+          <div class="mini-label">ORDERS</div>
+        </div>
+        @if (d.ordersByStatus.length > 0) {
+          <svg
+            class="spark"
+            viewBox="0 0 120 44"
+            preserveAspectRatio="none"
+            role="img"
+            [attr.aria-label]="'Orders by status: ' + statusSummary(d)"
+          >
+            <polyline [attr.points]="sparkPoints(statusCounts(d), 120, 44)" class="spark-line yellow" />
+          </svg>
+        }
+      </mat-card>
+      <mat-card class="mini">
+        <div>
+          <div class="mini-value">{{ unitsSold(d) }}</div>
+          <div class="mini-label">UNITS SOLD</div>
+        </div>
+        @if (d.topProducts.length > 0) {
+          <svg
+            class="spark bars-spark"
+            viewBox="0 0 120 44"
+            preserveAspectRatio="none"
+            role="img"
+            [attr.aria-label]="'Units per top product: ' + topSummary(d)"
+          >
+            @for (b of sparkBars(topQtys(d).slice(0, 6), 120, 44); track $index) {
+              <rect
+                [attr.x]="b.x"
+                [attr.y]="b.y"
+                [attr.width]="b.w"
+                [attr.height]="b.h"
+                rx="2"
+                class="spark-bar"
+              />
+            }
+          </svg>
+        }
+      </mat-card>
+    </div>
+
+    <mat-card class="conversion">
+      <h2>Stock Coverage</h2>
+      <div class="ring-row">
+        <div
+          class="ring"
+          role="img"
+          [attr.aria-label]="stockHealth(d) + ' percent of products in good stock'"
+          [style.--p]="stockHealth(d)"
+        >
+          <div class="ring-center">
+            <strong>{{ stockHealth(d) }}%</strong>
+          </div>
+        </div>
+        <div class="ring-side">
+          <div class="ring-stat">
+            <span class="muted">Low stock</span>
+            <strong>{{ d.lowStockCount }}</strong>
+          </div>
+          <div class="ring-stat">
+            <span class="muted">Customers</span>
+            <strong>{{ d.usersCount }}</strong>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="status-list-card">
+      <div class="card-title-row">
+        <h2>Orders by Status</h2>
+        <a mat-stroked-button routerLink="/orders">All orders</a>
+      </div>
+      @if (d.ordersByStatus.length > 0) {
+        <ul class="status-list">
+          @for (s of d.ordersByStatus; track s.status) {
+            <li>
+              <span class="legend-item">
+                <span class="dot" [style.background]="palette($index % 6)"></span>{{ s.status }}
+              </span>
+              <span class="status-bar" aria-hidden="true">
+                <span class="status-fill" [style.width.%]="statusPct(d, s.count)"></span>
+              </span>
+              <span class="status-val">{{ s.count }} · {{ statusPct(d, s.count) }}%</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">No orders yet.</p>
+      }
+    </mat-card>
+  </div>
+}

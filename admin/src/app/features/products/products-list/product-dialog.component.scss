@@ -1,0 +1,120 @@
+.dlg-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+  padding-top: 4px;
+}
+.span-2 {
+  grid-column: span 2;
+}
+.field label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--admin-text);
+  margin-bottom: 8px;
+}
+.required {
+  color: #d92d20;
+}
+.pill-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 52px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: var(--admin-surface);
+  padding: 0 20px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--admin-text);
+}
+.pill-input:focus {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+  border-color: var(--admin-accent);
+}
+.select-wrap {
+  position: relative;
+}
+.pill-select {
+  appearance: none;
+  padding-right: 48px;
+  cursor: pointer;
+}
+.select-wrap mat-icon {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--admin-muted);
+}
+.pill-area {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  background: var(--admin-surface);
+  padding: 14px 20px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--admin-text);
+  resize: vertical;
+  min-height: 88px;
+}
+.pill-area:focus {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+  border-color: var(--admin-accent);
+}
+.field-error {
+  margin: 8px 4px 0;
+  font-size: 13px;
+  color: #b42318;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: var(--admin-surface);
+  padding: 0 8px;
+}
+.step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--admin-faint);
+  cursor: pointer;
+}
+.step-btn:hover {
+  background: var(--admin-surface-2);
+}
+.step-plus {
+  color: #1d4ed8;
+}
+.step-value {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.save-btn {
+  border-radius: 999px !important;
+  padding: 0 32px;
+}
+@media (max-width: 560px) {
+  .dlg-grid {
+    grid-template-columns: 1fr;
+  }
+  .span-2 {
+    grid-column: span 1;
+  }
+}

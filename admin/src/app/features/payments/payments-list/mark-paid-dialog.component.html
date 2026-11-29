@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>Confirm payment received</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-stack">
+    <mat-form-field appearance="outline">
+      <mat-label>Transaction code (optional, for BANKING reconciliation)</mat-label>
+      <input matInput formControlName="transactionCode" />
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close({ confirmed: false })">Cancel</button>
+  <button mat-raised-button color="primary" (click)="save()">Confirm PAID</button>
+</mat-dialog-actions>

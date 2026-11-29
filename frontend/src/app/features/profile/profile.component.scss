@@ -1,0 +1,19 @@
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-lg);
+}
+mat-card {
+  margin-bottom: 16px;
+  padding: 24px;
+}
+mat-card-title {
+  display: block;
+  line-height: 1.35;
+  margin-bottom: 20px;
+}
+@media (max-width: 900px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+}

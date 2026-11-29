@@ -5,8 +5,6 @@ import { RouterOutlet } from '@angular/router';
   selector: 'app-auth-layout',
   standalone: true,
   imports: [RouterOutlet],
-  template: `
-    <main class="container"><router-outlet /></main>
-  `,
+  templateUrl: './auth-layout.component.html',
 })
 export class AuthLayoutComponent {}

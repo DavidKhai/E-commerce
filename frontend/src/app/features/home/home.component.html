@@ -1,0 +1,53 @@
+<section class="banner">
+  <div class="banner-text">
+    <h1>{{ 'Welcome to E-Commerce' | t }}</h1>
+    <p class="muted">{{ 'Quality products — great prices every day.' | t }}</p>
+    <a mat-raised-button color="primary" class="cta-btn" [routerLink]="'/products' | lang">
+      {{ 'Shop now' | t }}
+      <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+    </a>
+  </div>
+  <div class="banner-art" role="img" [attr.aria-label]="'Online shopping illustration' | t"></div>
+</section>
+
+@if (loading()) {
+  <app-loading message="Loading homepage..." />
+} @else {
+  <section>
+    <h2>{{ 'Best sellers' | t }}</h2>
+    <p class="muted">{{ 'Top 10 most purchased products.' | t }}</p>
+    @if (featured().length === 0) {
+      <app-empty-state [message]="'No featured products yet.' | t" />
+    } @else {
+      <div class="grid-products home-row">
+        @for (p of featured(); track p.id) {
+          <app-product-card [product]="p" (add)="addToCart($event)" />
+        }
+      </div>
+    }
+  </section>
+
+  @if (sale().length > 0) {
+    <section>
+      <h2>{{ "Today's deals" | t }}</h2>
+      <p class="muted">{{ 'Same-day-only offers on the products below.' | t }}</p>
+      <div class="grid-products home-row">
+        @for (p of sale(); track p.id) {
+          <app-product-card [product]="p" (add)="addToCart($event)" />
+        }
+      </div>
+    </section>
+  }
+
+  <section>
+    <h2>{{ 'New arrivals' | t }}</h2>
+    <p class="muted">{{ 'Top 10 recently added products.' | t }}</p>
+    <div class="grid-products home-row">
+      @for (p of newest(); track p.id) {
+        <app-product-card [product]="p" (add)="addToCart($event)" />
+      } @empty {
+        <app-empty-state [message]="'No new products yet.' | t" />
+      }
+    </div>
+  </section>
+}

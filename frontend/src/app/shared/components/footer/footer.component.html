@@ -1,0 +1,43 @@
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <strong class="footer-brand">{{ 'E-Commerce' | t }}</strong>
+      <p class="muted">{{ 'Shop online — great prices, fast delivery.' | t }}</p>
+      <nav class="footer-links" [attr.aria-label]="'Quick links' | t">
+        <a [routerLink]="'/home' | lang">{{ 'Home' | t }}</a>
+        <a [routerLink]="'/products' | lang">{{ 'Products' | t }}</a>
+        <a [routerLink]="'/cart' | lang">{{ 'Cart' | t }}</a>
+      </nav>
+    </div>
+    <div>
+      <strong class="footer-heading">{{ 'Contact' | t }}</strong>
+      <ul class="contact-list">
+        <li>
+          <mat-icon aria-hidden="true">location_on</mat-icon>
+          <span>{{ 'Binh Thanh, Ho Chi Minh City' | t }}</span>
+        </li>
+        <li>
+          <mat-icon aria-hidden="true">email</mat-icon>
+          <a href="mailto:admin@gmail.com">admin@gmail.com</a>
+        </li>
+        <li>
+          <mat-icon aria-hidden="true">phone</mat-icon>
+          <a href="tel:12345678">12345678</a>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <strong class="footer-heading">{{ 'Store location' | t }}</strong>
+      <iframe
+        class="shop-map"
+        [attr.title]="'Store map in Binh Thanh' | t"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=Binh+Thanh,+Ho+Chi+Minh+City&output=embed"
+      ></iframe>
+    </div>
+  </div>
+  <div class="copyright">
+    <div class="container">{{ '© 2026 E-Commerce. All rights reserved.' | t }}</div>
+  </div>
+</footer>

@@ -33,6 +33,11 @@ export class AuthService {
       );
   }
 
+  /** Xoa session cuc bo khi token het han/bi thu hoi (khong goi API). */
+  clearSession(): void {
+    this.userSignal.set(null);
+  }
+
   /** Lấy user hiện tại (401 = chưa đăng nhập, không throw). */
   me() {
     return this.api.get<AuthUserResponse | User>('/auth/me').pipe(

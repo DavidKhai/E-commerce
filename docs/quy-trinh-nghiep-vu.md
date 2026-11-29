@@ -87,6 +87,8 @@ Theo sidebar `admin/src/app/layouts/shell-layout.component.ts`:
   `Carts`, `Cart items`, `Addresses`.
 - Hệ thống (`ADMIN`): `Users` (khóa/mở), `Roles`, `User roles`, `Sessions` (refresh-token),
   `Languages`, `Translations`.
+- Thu hồi session có hiệu lực ngay: access token gắn với refresh token bị thu hồi
+  sẽ bị từ chối (401) ở request kế tiếp — F5 hay thao tác tiếp đều tự đăng xuất về trang login.
 
 ## 8. Tự kiểm tra sau mỗi thay đổi nghiệp vụ
 

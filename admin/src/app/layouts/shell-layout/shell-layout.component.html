@@ -1,0 +1,61 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<mat-sidenav-container class="admin-shell">
+  <mat-sidenav #sidenav [mode]="isHandset() ? 'over' : 'side'" [opened]="!isHandset()">
+    <div class="side-logo">
+      <img src="images/Logo.png" alt="Clothing Store" class="side-logo-img" />
+      <span class="side-name">Admin</span>
+    </div>
+    <mat-nav-list>
+      @for (section of visibleSections(); track section.title) {
+        <div class="nav-section">{{ section.title }}</div>
+        @for (item of section.items; track item.path) {
+          <a
+            mat-list-item
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            (click)="closeOnHandset()"
+          >
+            <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+          </a>
+        }
+      }
+      @if (visibleSections().length === 0) {
+        <p class="nav-empty">No menu matches “{{ query() }}”.</p>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <mat-toolbar>
+      <button mat-icon-button (click)="toggleNav()" aria-label="Toggle navigation menu">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <div class="top-search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          placeholder="Search menu..."
+          aria-label="Search menu"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+        />
+      </div>
+      <span class="spacer"></span>
+      <a mat-icon-button routerLink="/orders" aria-label="View orders">
+        <mat-icon aria-hidden="true">notifications</mat-icon>
+      </a>
+      <span class="user-chip" title="{{ auth.currentUser()?.email }}">
+        <span class="avatar" aria-hidden="true">{{ userInitial() }}</span>
+        <span class="user-meta">
+          <strong>{{ auth.currentUser()?.email }}</strong>
+          <small>{{ auth.currentUser()?.role }}</small>
+        </span>
+      </span>
+      <button mat-button (click)="logout()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        Logout
+      </button>
+    </mat-toolbar>
+    <main id="main-content" class="container" tabindex="-1"><router-outlet /></main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

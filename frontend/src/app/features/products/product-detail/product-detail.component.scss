@@ -1,0 +1,21 @@
+.detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-lg);
+  margin-top: 12px;
+}
+img {
+  width: 100%;
+  max-height: 50vh;
+  border-radius: var(--radius-lg);
+  object-fit: contain;
+  background: #fff;
+}
+.qty {
+  width: 120px;
+}
+@media (max-width: 768px) {
+  .detail {
+    grid-template-columns: 1fr;
+  }
+}

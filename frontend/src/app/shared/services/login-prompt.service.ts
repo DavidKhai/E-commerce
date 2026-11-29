@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { lastValueFrom } from 'rxjs';
-import type { AuthDialogResult } from '../../features/auth/login.component';
+import type { AuthDialogResult } from '../../features/auth/login/login.component';
 
 const DIALOG_CONFIG = {
   width: '500px',
@@ -23,10 +23,10 @@ export class LoginPromptService {
     for (let i = 0; i < 6; i++) {
       let result: AuthDialogResult | undefined;
       if (mode === 'login') {
-        const { LoginComponent } = await import('../../features/auth/login.component');
+        const { LoginComponent } = await import('../../features/auth/login/login.component');
         result = await lastValueFrom(this.dialog.open(LoginComponent, DIALOG_CONFIG).afterClosed());
       } else {
-        const { RegisterComponent } = await import('../../features/auth/register.component');
+        const { RegisterComponent } = await import('../../features/auth/register/register.component');
         result = await lastValueFrom(this.dialog.open(RegisterComponent, DIALOG_CONFIG).afterClosed());
       }
       if (result === true) return true;

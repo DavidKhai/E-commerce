@@ -1,0 +1,20 @@
+<h2 mat-dialog-title>{{ data.category ? 'Edit category' : 'Add category' }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="dlg-grid" novalidate>
+    <div class="field">
+      <label for="dlg-cat-name">Category name <span class="required" aria-hidden="true">*</span></label>
+      <input id="dlg-cat-name" class="pill-input" formControlName="name" autocomplete="off" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <p class="field-error" role="alert">Category name is required</p>
+      }
+    </div>
+    <div class="field">
+      <label for="dlg-cat-desc">Description</label>
+      <input id="dlg-cat-desc" class="pill-input" formControlName="description" autocomplete="off" />
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close()">Cancel</button>
+  <button mat-flat-button color="primary" class="save-btn" [disabled]="form.invalid" (click)="save()">Save</button>
+</mat-dialog-actions>

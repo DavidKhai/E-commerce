@@ -248,6 +248,10 @@ async function seedLanguages() {
     'Add address': { en: 'Add address', vi: 'Thêm địa chỉ' },
     'Failed to add address.': { en: 'Failed to add address.', vi: 'Thêm địa chỉ thất bại.' },
     'Failed to delete address.': { en: 'Failed to delete address.', vi: 'Xóa địa chỉ thất bại.' },
+    'Your session has expired. Please sign in again.': {
+      en: 'Your session has expired. Please sign in again.',
+      vi: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+    },
     Cancel: { en: 'Cancel', vi: 'Hủy' },
     'No data yet.': { en: 'No data yet.', vi: 'Chưa có dữ liệu.' },
     'Items per page:': { en: 'Items per page:', vi: 'Số mục mỗi trang:' },

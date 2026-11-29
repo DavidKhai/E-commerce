@@ -18,12 +18,12 @@ const customerChildren: Routes = [
   },
   {
     path: 'products',
-    loadComponent: () => import('./features/products/product-list.component').then((m) => m.ProductListComponent),
+    loadComponent: () => import('./features/products/product-list/product-list.component').then((m) => m.ProductListComponent),
     title: 'Products',
   },
   {
     path: 'products/:slug',
-    loadComponent: () => import('./features/products/product-detail.component').then((m) => m.ProductDetailComponent),
+    loadComponent: () => import('./features/products/product-detail/product-detail.component').then((m) => m.ProductDetailComponent),
     title: 'Product details',
   },
   {
@@ -40,13 +40,13 @@ const customerChildren: Routes = [
   },
   {
     path: 'orders',
-    loadComponent: () => import('./features/orders/order-list.component').then((m) => m.OrderListComponent),
+    loadComponent: () => import('./features/orders/order-list/order-list.component').then((m) => m.OrderListComponent),
     canActivate: [authGuard],
     title: 'My orders',
   },
   {
     path: 'orders/:id',
-    loadComponent: () => import('./features/orders/order-detail.component').then((m) => m.OrderDetailComponent),
+    loadComponent: () => import('./features/orders/order-detail/order-detail.component').then((m) => m.OrderDetailComponent),
     canActivate: [authGuard],
     title: 'Order details',
   },
@@ -61,12 +61,12 @@ const customerChildren: Routes = [
 const authChildren: Routes = [
   {
     path: 'login',
-    loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent),
+    loadComponent: () => import('./features/auth/login/login.component').then((m) => m.LoginComponent),
     title: 'Sign in',
   },
   {
     path: 'register',
-    loadComponent: () => import('./features/auth/register.component').then((m) => m.RegisterComponent),
+    loadComponent: () => import('./features/auth/register/register.component').then((m) => m.RegisterComponent),
     title: 'Sign up',
   },
   { path: '', pathMatch: 'full', redirectTo: 'login' },

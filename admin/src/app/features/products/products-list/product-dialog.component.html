@@ -1,0 +1,84 @@
+<h2 mat-dialog-title>{{ data.product ? 'Edit product' : 'Add product' }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="dlg-grid" novalidate>
+    <div class="field">
+      <label for="dlg-sku">Code</label>
+      <input id="dlg-sku" class="pill-input" formControlName="sku" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="dlg-name">Product name <span class="required" aria-hidden="true">*</span></label>
+      <input id="dlg-name" class="pill-input" formControlName="name" required autocomplete="off" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <p class="field-error" role="alert">Product name is required</p>
+      }
+    </div>
+    <div class="field">
+      <label for="dlg-category">Product group <span class="required" aria-hidden="true">*</span></label>
+      <div class="select-wrap">
+        <select id="dlg-category" class="pill-input pill-select" formControlName="categoryId" required>
+          <option value="" disabled>Select a group...</option>
+          @for (c of data.categories; track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
+        </select>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </div>
+      @if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+        <p class="field-error" role="alert">Product group is required</p>
+      }
+    </div>
+    <div class="field">
+      <label for="dlg-price">Base price</label>
+      <input id="dlg-price" class="pill-input" type="number" formControlName="price" min="0" inputmode="decimal" />
+      @if (form.controls.price.touched && form.controls.price.invalid) {
+        <p class="field-error" role="alert">Price must be 0 or more</p>
+      }
+    </div>
+    <div class="field">
+      <label for="dlg-sale">Sale price</label>
+      <input
+        id="dlg-sale"
+        class="pill-input"
+        type="number"
+        formControlName="salePrice"
+        min="0"
+        inputmode="decimal"
+        placeholder="Empty for no discount"
+      />
+    </div>
+    <div class="field">
+      <label id="stock-label">Stock</label>
+      <div class="stepper" role="group" aria-labelledby="stock-label">
+        <button type="button" class="step-btn" (click)="adjustStock(-1)" aria-label="Decrease stock">
+          <mat-icon aria-hidden="true">remove</mat-icon>
+        </button>
+        <output class="step-value" aria-live="polite">{{ form.controls.stock.value }}</output>
+        <button type="button" class="step-btn step-plus" (click)="adjustStock(1)" aria-label="Increase stock">
+          <mat-icon aria-hidden="true">add</mat-icon>
+        </button>
+      </div>
+      @if (form.controls.stock.touched && form.controls.stock.invalid) {
+        <p class="field-error" role="alert">Stock must be 0 or more</p>
+      }
+    </div>
+    <div class="field span-2">
+      <label for="dlg-image">Image URL</label>
+      <input
+        id="dlg-image"
+        class="pill-input"
+        formControlName="image"
+        inputmode="url"
+        placeholder="https://..."
+        autocomplete="off"
+      />
+    </div>
+    <div class="field span-2">
+      <label for="dlg-desc">Description</label>
+      <textarea id="dlg-desc" class="pill-area" formControlName="description" rows="3"></textarea>
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close()">Cancel</button>
+  <button mat-flat-button color="primary" class="save-btn" [disabled]="form.invalid" (click)="save()">Save</button>
+</mat-dialog-actions>

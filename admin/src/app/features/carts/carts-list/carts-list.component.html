@@ -1,0 +1,31 @@
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a routerLink="/dashboard">Home</a>
+  <span aria-hidden="true">›</span>
+  <span aria-current="page">Carts</span>
+</nav>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">All Carts</h1>
+    <p class="page-subtitle">{{ total() }} carts</p>
+  </div>
+</div>
+@if (loading()) {
+  <app-loading message="Loading carts..." />
+} @else if (items().length === 0) {
+  <app-empty-state message="No carts found." />
+} @else {
+  @for (c of items(); track c.id) {
+    <mat-card class="order-card">
+      <div class="toolbar-row">
+        <strong>{{ c.user?.email ?? c.userId.slice(0, 8) }}</strong>
+        <span class="muted">{{ c.items.length }} items</span>
+      </div>
+      <div class="muted">
+        @for (it of c.items; track it.id) {
+          <div>{{ it.product?.name ?? it.productId }} × {{ it.quantity }}</div>
+        }
+      </div>
+    </mat-card>
+  }
+  <mat-paginator [length]="total()" [pageSize]="10" (page)="onPage($event)" />
+}

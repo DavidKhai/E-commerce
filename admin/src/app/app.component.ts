@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { GlobalSpinnerComponent } from './shared/global-spinner/global-spinner.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet],
-  template: `<router-outlet />`,
+  imports: [RouterOutlet, GlobalSpinnerComponent],
+  templateUrl: './app.component.html',
 })
 export class AppComponent {}

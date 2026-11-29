@@ -1,0 +1,28 @@
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.page-head .page-title {
+  margin: 0;
+}
+.status-line {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.cancel-btn {
+  min-width: 200px;
+}
+.order-item-row {
+  align-items: center;
+}
+.item-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: none;
+}

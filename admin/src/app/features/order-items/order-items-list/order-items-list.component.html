@@ -1,0 +1,73 @@
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a routerLink="/dashboard">Home</a>
+  <span aria-hidden="true">›</span>
+  <span aria-current="page">Order items</span>
+</nav>
+<div class="page-head products-head">
+  <div>
+    <h1 class="page-title">All Order Items</h1>
+    <p class="page-subtitle">{{ total() }} items · purchase-time snapshots</p>
+  </div>
+</div>
+@if (loading()) {
+  <app-loading message="Loading items..." />
+} @else {
+  <mat-card class="table-card">
+    <div class="filter-bar">
+      <span class="fselect-wrap">
+        <select
+          class="fselect"
+          aria-label="Filter by order status"
+          [value]="status()"
+          (change)="onStatus($any($event.target).value)"
+        >
+          <option value="">All statuses</option>
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </span>
+      @if (hasFilter()) {
+        <button mat-button class="clear-btn" (click)="clearFilters()">
+          Clear
+          <mat-icon aria-hidden="true">cancel</mat-icon>
+        </button>
+      }
+    </div>
+    @if (items().length === 0) {
+      <app-empty-state [message]="hasFilter() ? 'No items match the current filters.' : 'No order items found.'" />
+    } @else {
+    <div class="table-scroll">
+      <table mat-table [dataSource]="items()">
+        <ng-container matColumnDef="order">
+          <th mat-header-cell *matHeaderCellDef>Order</th>
+          <td mat-cell *matCellDef="let r">
+            #{{ r.orderCode ?? r.orderId.slice(0, 8) }}
+            <span class="badge badge-neutral"><span class="dot" aria-hidden="true"></span>{{ r.orderStatus }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Product (snapshot)</th>
+          <td mat-cell *matCellDef="let r">{{ r.name }}</td>
+        </ng-container>
+        <ng-container matColumnDef="price">
+          <th mat-header-cell *matHeaderCellDef>Snapshot unit price</th>
+          <td mat-cell *matCellDef="let r" class="price">{{ r.unitPrice | vnd }}</td>
+        </ng-container>
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef>Qty</th>
+          <td mat-cell *matCellDef="let r">{{ r.quantity }}</td>
+        </ng-container>
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef>Total</th>
+          <td mat-cell *matCellDef="let r" class="price">{{ r.lineTotal | vnd }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+    <mat-paginator [length]="total()" [pageSize]="20" (page)="onPage($event)" />
+    }
+  </mat-card>
+}

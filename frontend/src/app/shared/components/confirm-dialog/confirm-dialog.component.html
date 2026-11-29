@@ -1,0 +1,6 @@
+<h2 mat-dialog-title>{{ data.title | t }}</h2>
+<mat-dialog-content>{{ data.message | t }}</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close(false)">{{ 'Cancel' | t }}</button>
+  <button mat-raised-button color="warn" (click)="ref.close(true)">{{ (data.confirmText ?? 'Confirm') | t }}</button>
+</mat-dialog-actions>

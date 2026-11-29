@@ -1,0 +1,75 @@
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a routerLink="/dashboard">Home</a>
+  <span aria-hidden="true">›</span>
+  <span aria-current="page">Orders</span>
+</nav>
+<div class="page-head products-head">
+  <div>
+    <h1 class="page-title">All Orders</h1>
+    <p class="page-subtitle">{{ total() }} orders</p>
+  </div>
+</div>
+@if (loading()) {
+  <app-loading message="Loading orders..." />
+} @else {
+  <mat-card class="table-card">
+    <div class="filter-bar">
+      <span class="fselect-wrap">
+        <select
+          class="fselect"
+          aria-label="Filter by status"
+          [value]="status()"
+          (change)="onStatus($any($event.target).value)"
+        >
+          <option value="">All statuses</option>
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ label(s) }}</option>
+          }
+        </select>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </span>
+      @if (hasFilter()) {
+        <button mat-button class="clear-btn" (click)="clearFilters()">
+          Clear
+          <mat-icon aria-hidden="true">cancel</mat-icon>
+        </button>
+      }
+    </div>
+  </mat-card>
+  @if (items().length === 0) {
+    <app-empty-state [message]="hasFilter() ? 'No orders match the current filters.' : 'No orders found.'" />
+  } @else {
+  @for (o of items(); track o.id) {
+    <mat-card class="order-card">
+      <div class="toolbar-row">
+        <strong>#{{ o.orderCode ?? o.id.slice(0, 8) }}</strong>
+        <span class="badge badge-{{ statusTone(o.status) }}">
+          <span class="dot" aria-hidden="true"></span>{{ label(o.status) }}
+        </span>
+        <span class="fselect-wrap inline">
+          <select
+            class="fselect"
+            [value]="o.status"
+            (change)="updateStatus(o.id, $any($event.target).value)"
+            [attr.aria-label]="'Change status of order ' + (o.orderCode ?? o.id.slice(0, 8))"
+          >
+            @for (s of flow(o.status); track s) {
+              <option [value]="s">{{ label(s) }}</option>
+            }
+          </select>
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </span>
+        <span class="spacer"></span>
+        <span class="price">{{ totalOf(o) | vnd }}</span>
+        <span class="muted">{{ o.payment?.method }} / {{ o.paymentStatus }}</span>
+      </div>
+      <div class="muted">
+        @for (it of o.items; track it.id) {
+          <div>{{ itemName(it) }} × {{ it.quantity }} — {{ itemTotal(it) | vnd }}</div>
+        }
+      </div>
+    </mat-card>
+  }
+  <mat-paginator [length]="total()" [pageSize]="10" (page)="onPage($event)" />
+  }
+}

@@ -1,0 +1,11 @@
+.products-head {
+  align-items: center;
+}
+.row-title {
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .search-pill {
+    width: 100%;
+  }
+}

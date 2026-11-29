@@ -1,0 +1,60 @@
+@if (loading()) {
+  <app-loading message="Loading product..." />
+} @else if (error()) {
+  <app-empty-state icon="error" [message]="error()!">
+    <a [routerLink]="'/products' | lang">{{ 'Back to list' | t }}</a>
+  </app-empty-state>
+} @else if (product(); as p) {
+  <nav class="crumbs" [attr.aria-label]="'Breadcrumb' | t">
+    <a [routerLink]="'/home' | lang">{{ 'Home' | t }}</a>
+    <span aria-hidden="true">›</span>
+    <a [routerLink]="'/products' | lang">{{ 'Products' | t }}</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{{ p.name }}</span>
+  </nav>
+  <div class="detail">
+    <img
+      [src]="p.image || p.images[0] || 'https://via.placeholder.com/500x350?text=No+Image'"
+      [alt]="p.name"
+    />
+    <mat-card>
+      <mat-card-title>{{ p.name }}</mat-card-title>
+      <mat-card-content>
+        <p>
+          <span class="price">{{ p.price | vnd }}</span>
+          @if (p.compareAtPrice) {
+            <span class="price-old">{{ p.compareAtPrice | vnd }}</span>
+          }
+        </p>
+        @if (p.sku) {
+          <p class="muted">{{ 'SKU:' | t }} {{ p.sku }}</p>
+        }
+        @if (p.category) {
+          <p class="muted">{{ 'Category:' | t }} {{ p.category.name }}</p>
+        }
+        <p class="muted">
+          @if (p.stock > 0) {
+            {{ p.stock }} {{ 'in stock' | t }}
+            @if (p.stock < 10) {
+              — {{ 'almost gone!' | t }}
+            }
+          } @else {
+            {{ 'Out of stock' | t }}
+          }
+        </p>
+        @if (p.description) {
+          <p>{{ p.description }}</p>
+        }
+        <div class="toolbar-row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="qty">
+            <mat-label>{{ 'Quantity' | t }}</mat-label>
+            <input matInput type="number" [(ngModel)]="qty" [min]="1" [max]="p.stock" />
+          </mat-form-field>
+          <button mat-raised-button color="primary" [disabled]="p.stock <= 0" (click)="addToCart(p)">
+            {{ 'Add to cart' | t }}
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+}

@@ -11,7 +11,7 @@ import { Address } from '../../core/models/order.model';
 import { AddressService } from '../../core/services/address.service';
 import { CartService } from '../../core/services/cart.service';
 import { OrderService } from '../../core/services/order.service';
-import { LoadingComponent } from '../../shared/components/loading.component';
+import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { LangLinkPipe } from '../../shared/pipes/lang-link.pipe';
 import { I18nService } from '../../core/services/i18n.service';
@@ -34,126 +34,8 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
     TranslatePipe,
     LangLinkPipe,
   ],
-  template: `
-    <h1 class="page-title">{{ 'Checkout' | t }}</h1>
-    @if (loading()) {
-      <app-loading message="Preparing your order..." />
-    } @else if (done(); as orderId) {
-      <mat-card class="card-narrow">
-        <mat-card-title>{{ 'Order placed successfully!' | t }}</mat-card-title>
-        <mat-card-content>
-          <p>{{ 'Thank you for shopping with us. Your order has been recorded.' | t }}</p>
-          <a mat-raised-button color="primary" [routerLink]="['/orders', orderId] | lang">
-            {{ 'View order details' | t }}
-          </a>
-        </mat-card-content>
-      </mat-card>
-    } @else {
-      <div class="checkout-grid">
-        <mat-card>
-          <mat-card-title>{{ 'Shipping address' | t }}</mat-card-title>
-          <mat-card-content>
-            @if (addresses().length > 0) {
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'Choose a saved address' | t }}</mat-label>
-                <mat-select [(value)]="selectedAddressId">
-                  @for (a of addresses(); track a.id) {
-                    <mat-option [value]="a.id">
-                      {{ a.receiverName }} — {{ a.address }}
-                    </mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-            }
-            <form [formGroup]="addressForm" class="form-stack">
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'Recipient' | t }}</mat-label>
-                <input matInput formControlName="receiverName" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'Phone' | t }}</mat-label>
-                <input matInput formControlName="phone" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'Address' | t }}</mat-label>
-                <input matInput formControlName="address" />
-              </mat-form-field>
-              <div class="toolbar-row">
-                <mat-form-field appearance="outline">
-                  <mat-label>{{ 'Province/City' | t }}</mat-label>
-                  <input matInput formControlName="province" />
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label>{{ 'District' | t }}</mat-label>
-                  <input matInput formControlName="district" />
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label>{{ 'Ward' | t }}</mat-label>
-                  <input matInput formControlName="ward" />
-                </mat-form-field>
-              </div>
-            </form>
-            <mat-radio-group
-              [value]="paymentMethod"
-              (change)="paymentMethod = $event.value"
-              [attr.aria-label]="'Payment method' | t"
-            >
-              <mat-radio-button value="COD">{{ 'Cash on delivery (COD)' | t }}</mat-radio-button>
-              <mat-radio-button value="BANKING">{{ 'Bank transfer' | t }}</mat-radio-button>
-            </mat-radio-group>
-            @if (error()) {
-              <p class="error-text" role="alert">{{ (error() ?? '') | t }}</p>
-            }
-            <div class="toolbar-row">
-              <button mat-raised-button color="primary" [disabled]="placing() || !canPlace()" (click)="placeOrder()">
-                {{ (placing() ? 'Placing order...' : 'Confirm order') | t }}
-              </button>
-            </div>
-          </mat-card-content>
-        </mat-card>
-        <mat-card>
-          <mat-card-title>{{ 'Summary' | t }}</mat-card-title>
-          <mat-card-content>
-            @if (cartService.cart(); as c) {
-              <p>{{ c.itemCount }} {{ 'items' | t }}</p>
-              <p>
-                {{ 'Total' | t }}: <span class="price">{{ c.subtotal | vnd }}</span>
-              </p>
-              <p class="muted">{{ 'Shipping fee is calculated at confirmation (currently free).' | t }}</p>
-            }
-          </mat-card-content>
-        </mat-card>
-      </div>
-    }
-  `,
-  styles: [
-    `
-      mat-card {
-        padding: 24px;
-      }
-      mat-card-title {
-        display: block;
-        line-height: 1.35;
-        padding-bottom: 16px;
-      }
-      .checkout-grid {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: var(--gap-lg);
-      }
-      mat-radio-group {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        margin: 12px 0;
-      }
-      @media (max-width: 900px) {
-        .checkout-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-    `,
-  ],
+  templateUrl: './checkout.component.html',
+  styleUrl: './checkout.component.scss',
 })
 export class CheckoutComponent {
   private readonly addressesApi = inject(AddressService);

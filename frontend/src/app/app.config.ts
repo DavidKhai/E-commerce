@@ -7,6 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
+import { loadingInterceptor } from './core/interceptors/loading.interceptor';
 import { AuthService } from './core/services/auth.service';
 import { I18nService } from './core/services/i18n.service';
 import { I18nPaginatorIntl } from './shared/i18n/paginator-intl';
@@ -29,6 +30,6 @@ export const appConfig: ApplicationConfig = {
     // @angular/animations đã deprecated toàn bộ (xóa ở v23) → không provide gì cả;
     // Material vẫn chạy bình thường (chỉ mất hiệu ứng chuyển động).
     // Cần animation thì dùng CSS animate.enter/animate.leave, không cần import.
-    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    provideHttpClient(withInterceptors([loadingInterceptor, authInterceptor, errorInterceptor])),
   ],
 };

@@ -1,0 +1,26 @@
+<h2 mat-dialog-title>{{ data.language ? 'Edit language' : 'Add language' }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="dlg-grid" novalidate>
+    <div class="field">
+      <label for="dlg-lang-code">Code <span class="required" aria-hidden="true">*</span></label>
+      <input id="dlg-lang-code" class="pill-input" formControlName="code" autocomplete="off" placeholder="en" />
+      @if (form.controls.code.touched && form.controls.code.invalid) {
+        <p class="field-error" role="alert">Code is required (max 10 chars)</p>
+      }
+    </div>
+    <div class="field">
+      <label for="dlg-lang-name">Name <span class="required" aria-hidden="true">*</span></label>
+      <input id="dlg-lang-name" class="pill-input" formControlName="name" autocomplete="off" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <p class="field-error" role="alert">Name is required</p>
+      }
+    </div>
+    <div class="field row">
+      <mat-slide-toggle formControlName="isActive">Active</mat-slide-toggle>
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close()">Cancel</button>
+  <button mat-flat-button color="primary" class="save-btn" [disabled]="form.invalid" (click)="save()">Save</button>
+</mat-dialog-actions>

@@ -1,0 +1,90 @@
+<mat-toolbar color="primary" class="site-header">
+  <a mat-button [routerLink]="'/home' | lang" class="brand">
+    <img src="images/Logo.png" alt="Clothing Store" class="brand-logo" />
+  </a>
+  <button mat-flat-button class="cat-btn" [matMenuTriggerFor]="catMenu">
+      {{ 'Categories' | t }}
+      <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+    </button>
+    <mat-menu #catMenu="matMenu" class="cat-menu">
+      @for (c of categories(); track c.id) {
+        <button mat-menu-item [routerLink]="['/products'] | lang" [queryParams]="{ categoryId: c.id }">
+          <mat-icon aria-hidden="true">category</mat-icon>
+          <span>{{ c.name }}</span>
+        </button>
+      } @empty {
+        <button mat-menu-item disabled>{{ 'No categories yet' | t }}</button>
+      }
+    </mat-menu>
+  <span class="spacer"></span>
+  <div class="hdr-search hdr-search--right">
+    <mat-icon aria-hidden="true">search</mat-icon>
+    <input
+      type="search"
+      [placeholder]="'Search products...' | t"
+      [attr.aria-label]="'Search products' | t"
+      [formControl]="searchControl"
+      [matAutocomplete]="auto"
+      (keyup.enter)="submitSearch()"
+    />
+    <mat-autocomplete
+      #auto="matAutocomplete"
+      autoActiveFirstOption
+      panelClass="hdr-search-panel"
+      (optionSelected)="goToProduct($event.option.value)"
+      [attr.aria-label]="'Product suggestions' | t"
+    >
+      @for (p of searchResults(); track p.id) {
+        <mat-option [value]="p.slug">
+          <span class="opt-row">
+            <img
+              [src]="p.image || p.images[0] || 'https://via.placeholder.com/80x60?text=No+Image'"
+              alt=""
+              aria-hidden="true"
+            />
+            <span class="opt-name">{{ p.name }}</span>
+            <span class="price">{{ p.price | vnd }}</span>
+          </span>
+        </mat-option>
+      }
+    </mat-autocomplete>
+  </div>
+  <button mat-button class="lang-btn" [matMenuTriggerFor]="langMenu" aria-label="Language / Ngôn ngữ">
+    <mat-icon aria-hidden="true">language</mat-icon>
+    <span>{{ currentLangLabel() }}</span>
+    <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+  </button>
+  <mat-menu #langMenu="matMenu" class="lang-menu">
+    @for (l of languageList(); track l.code) {
+      <button mat-menu-item (click)="switchLang(l.code)">
+        <mat-icon aria-hidden="true">{{ i18n.lang() === l.code ? 'check' : 'translate' }}</mat-icon>
+        <span>{{ l.name }} ({{ l.code.toUpperCase() }})</span>
+      </button>
+    }
+  </mat-menu>
+  <button mat-icon-button [routerLink]="'/cart' | lang" [attr.aria-label]="'Cart' | t">
+    <mat-icon [matBadge]="cart.itemCount()" matBadgeColor="accent">shopping_cart</mat-icon>
+  </button>
+  @if (auth.isLoggedIn()) {
+    <button mat-button [matMenuTriggerFor]="menu" class="account-btn">
+      <mat-icon aria-hidden="true">account_circle</mat-icon>
+      {{ auth.currentUser()?.name }}
+    </button>
+    <mat-menu #menu="matMenu">
+      <button mat-menu-item [routerLink]="'/profile' | lang">
+        <mat-icon aria-hidden="true">person</mat-icon>
+        <span>{{ 'Account' | t }}</span>
+      </button>
+      <button mat-menu-item [routerLink]="'/orders' | lang">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon>
+        <span>{{ 'Orders' | t }}</span>
+      </button>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        <span>{{ 'Sign out' | t }}</span>
+      </button>
+    </mat-menu>
+  } @else {
+    <button mat-button (click)="openAuth('login')">{{ 'Sign in' | t }}</button>
+  }
+</mat-toolbar>

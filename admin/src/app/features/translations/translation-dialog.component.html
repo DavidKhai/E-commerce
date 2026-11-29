@@ -1,0 +1,28 @@
+<h2 mat-dialog-title>{{ data.isNew ? 'Add translation key' : 'Edit translation' }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="dlg-grid" novalidate>
+    <div class="field">
+      <label for="dlg-t-key">Key (English text)</label>
+      <input
+        id="dlg-t-key"
+        class="pill-input"
+        formControlName="key"
+        [readonly]="!data.isNew"
+        autocomplete="off"
+        placeholder="Add to cart"
+      />
+      <p class="field-hint">Key chính là text tiếng Anh gốc trong frontend, vd: Add to cart.</p>
+    </div>
+    <div class="field">
+      <label for="dlg-t-value">Value ({{ data.languageCode }})</label>
+      <textarea id="dlg-t-value" class="pill-area" formControlName="value" rows="3"></textarea>
+      @if (form.controls.value.touched && form.controls.value.invalid) {
+        <p class="field-error" role="alert">Value is required</p>
+      }
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close()">Cancel</button>
+  <button mat-flat-button color="primary" class="save-btn" [disabled]="form.invalid" (click)="save()">Save</button>
+</mat-dialog-actions>

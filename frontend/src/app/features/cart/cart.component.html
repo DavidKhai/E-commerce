@@ -1,0 +1,61 @@
+<h1 class="page-title">{{ 'Cart' | t }}</h1>
+@if (loading()) {
+  <app-loading message="Loading cart..." />
+} @else if (error()) {
+  <app-empty-state icon="error" [message]="error()!" />
+} @else if (!cart() || cart()!.items.length === 0) {
+  <app-empty-state message="Your cart is empty.">
+    <a mat-raised-button color="primary" [routerLink]="'/products' | lang">{{ 'Continue shopping' | t }}</a>
+  </app-empty-state>
+} @else {
+  <mat-card>
+    @for (item of cart()!.items; track item.id) {
+      <div class="cart-row">
+        <img
+          [src]="item.product.image || 'https://via.placeholder.com/120x90?text=No+Image'"
+          [alt]="item.product.name"
+        />
+        <div class="cart-info">
+          <a [routerLink]="['/products', item.product.slug] | lang">{{ item.product.name }}</a>
+          <p class="price">{{ item.product.price | vnd }}</p>
+          @if (item.available !== undefined && item.quantity > item.available) {
+            <p class="error-text" role="alert">
+              {{ 'Only' | t }} {{ item.available }} {{ 'left in stock.' | t }}
+            </p>
+          }
+        </div>
+        <mat-form-field appearance="outline" class="qty">
+          <mat-label>{{ 'Quantity' | t }}</mat-label>
+          <input
+            matInput
+            type="number"
+            [ngModel]="item.quantity"
+            (ngModelChange)="changeQty(item.id, $event)"
+            min="0"
+          />
+        </mat-form-field>
+        <p class="price">{{ item.lineTotal | vnd }}</p>
+        <button
+          mat-button
+          color="warn"
+          (click)="remove(item.id)"
+          [attr.aria-label]="('Remove' | t) + ' ' + item.product.name"
+        >
+          {{ 'Delete' | t }}
+        </button>
+      </div>
+    }
+    <div class="cart-total">
+      <p>
+        {{ 'Total' | t }} ({{ cart()!.itemCount }} {{ 'items' | t }}):
+        <span class="price">{{ cart()!.subtotal | vnd }}</span>
+      </p>
+      <div class="toolbar-row">
+        <button mat-button (click)="clear()">{{ 'Clear cart' | t }}</button>
+        <button mat-raised-button color="primary" [routerLink]="'/checkout' | lang" [disabled]="!canCheckout()">
+          {{ 'Checkout' | t }}
+        </button>
+      </div>
+    </div>
+  </mat-card>
+}

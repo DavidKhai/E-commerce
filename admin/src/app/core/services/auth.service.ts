@@ -33,6 +33,11 @@ export class AuthService {
     );
   }
 
+  /** Xoa session cuc bo khi token het han/bi thu hoi (khong goi API). */
+  clearSession(): void {
+    this.userSignal.set(null);
+  }
+
   me() {
     return this.api.get<{ user: StaffUser } | StaffUser>('/auth/me').pipe(
       map((res) => (res as { user: StaffUser }).user ?? (res as StaffUser)),
