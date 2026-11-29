@@ -13,6 +13,7 @@ export interface AdminOrderItemRow {
   orderId: string;
   orderCode?: string;
   orderStatus: string;
+  promoCode?: string | null;
   productId?: string | null;
   name: string;
   unitPrice: number;
@@ -37,6 +38,7 @@ interface RawOrder {
   id: string;
   orderCode?: string;
   status: string;
+  promoCode?: string | null;
   items: RawItem[];
 }
 
@@ -52,6 +54,7 @@ export class OrderItemsApiService {
       orderId: o.id,
       orderCode: o.orderCode,
       orderStatus: o.status,
+      promoCode: o.promoCode ?? null,
       productId: it.productId,
       name: it.productNameSnapshot ?? it.name ?? 'Product',
       unitPrice: unit,

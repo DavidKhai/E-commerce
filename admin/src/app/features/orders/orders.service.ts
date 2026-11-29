@@ -19,6 +19,8 @@ export interface AdminOrder {
   id: string;
   orderCode?: string;
   userId: string;
+  promoCode?: string | null;
+  discountAmount?: number | string | null;
   totalAmount?: number;
   total?: number;
   shippingFee: number;

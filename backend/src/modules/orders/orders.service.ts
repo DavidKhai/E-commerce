@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
+import { calcPromoDiscount, PromosService } from '../promos/promos.service';
 import { CreateOrderDto, ListOrdersQuery } from './dto/orders.dto';
 
 function orderCode() {
@@ -16,7 +17,10 @@ function orderCode() {
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly promos: PromosService,
+  ) {}
 
   /**
    * Checkout tu gio hang hien tai. Moi tinh toan (gia/tong/kho) thuc hien o Backend
@@ -74,8 +78,29 @@ export class OrdersService {
         await tx.product.update({ where: { id: p.id }, data: { stock: { decrement: item.quantity } } });
       }
 
+      // Promo: 1 don 1 ma, tinh tren gia DB (salePrice neu co), cong don voi sale.
+      let discountAmount = 0;
+      let promoId: string | null = null;
+      let promoCodeSnapshot: string | null = null;
+      const rawCode = dto.promoCode?.trim();
+      if (rawCode) {
+        await this.promos.assertPromoEnabled();
+        const promo = await this.promos.loadForUse(tx, rawCode);
+        await this.promos.assertUsable(tx, promo, userId);
+        const priced = lines.map((l) => ({ productId: l.productId, unit: l.productPriceSnapshot, quantity: l.quantity }));
+        const eligibleIds = promo.products.length ? new Set(promo.products.map((p) => p.productId)) : null;
+        const calc = calcPromoDiscount(promo, priced, eligibleIds);
+        if (calc.discount <= 0) throw new BadRequestException('Gio hang khong co san pham ap dung ma nay.');
+        const minOrder = Number(promo.minOrderAmount ?? 0);
+        if (calc.eligibleSubtotal < minOrder)
+          throw new BadRequestException(`Don chua dat toi thieu ${minOrder} cho ma nay.`);
+        discountAmount = Math.min(calc.discount, subtotal);
+        promoId = promo.id;
+        promoCodeSnapshot = promo.code;
+      }
+
       const shippingFee = 0;
-      const total = subtotal + shippingFee;
+      const total = subtotal + shippingFee - discountAmount;
       const order = await tx.order.create({
         data: {
           orderCode: orderCode(),
@@ -83,7 +108,9 @@ export class OrdersService {
           addressId: address.id,
           totalAmount: total,
           shippingFee,
-          discountAmount: 0,
+          discountAmount,
+          promoId,
+          promoCode: promoCodeSnapshot,
           status: 'PENDING',
           paymentStatus: 'UNPAID',
           idempotencyKey,
@@ -101,6 +128,9 @@ export class OrdersService {
         },
         include: { items: true, payment: true },
       });
+      if (promoId) {
+        await tx.promoUsage.create({ data: { promoId, userId, orderId: order.id } });
+      }
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
       return order;
     });
@@ -178,6 +208,8 @@ export class OrdersService {
             });
           }
         }
+        // Huy don hoan 1 luot promo (idempotent: xoa theo orderId).
+        await tx.promoUsage.deleteMany({ where: { orderId: id } });
       }
       return tx.order.update({
         where: { id },

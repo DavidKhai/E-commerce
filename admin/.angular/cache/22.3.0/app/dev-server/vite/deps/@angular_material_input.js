@@ -1,20 +1,20 @@
-import { t as coerceBooleanProperty } from "./coercion-jtlG8Yt7.js";
+import { t as coerceBooleanProperty } from "./coercion-QBkGw7uN.js";
+import { G as InjectionToken, Sn as effect, Tr as inject, Yr as isSignal, da as ɵɵdefineInjector, nt as NgZone } from "./_resource-chunk-BDn7tGmL.js";
 import { t as getSupportedInputTypes } from "./platform-BQORMX3T.js";
 import { AutofillMonitor, TextFieldModule } from "./@angular_cdk_text-field.js";
 import { Ai as setClassMetadata, Ji as ɵɵNgOnChangesFeature, Nn as NgModule, O as booleanAttribute, Ro as ɵɵlistener, Sn as Input, Ua as ɵɵdefineDirective, Wa as ɵɵdefineNgModule, Wn as Renderer2, Yi as ɵɵProvidersFeature, ca as ɵɵclassProp, fn as ElementRef, ia as ɵɵattribute, to as ɵɵdomProperty, un as Directive } from "./core-kAmoMmf0.js";
-import "./a11y-Caqkmnrr.js";
 import { t as Platform } from "./_platform-chunk-D6v-si6H.js";
+import "./a11y-AL0Tl_XK.js";
 import { FormGroupDirective, NgControl, NgForm, Validators } from "./@angular_forms.js";
 import { t as FORM_FIELD } from "./signals-BwXXoxY6.js";
-import { Qn as Subject } from "./esm5-Doa4YBQt.js";
 import { t as _IdGenerator } from "./_id-generator-chunk-CaDseNCF.js";
-import { G as InjectionToken, Sn as effect, Tr as inject, Yr as isSignal, da as ɵɵdefineInjector, nt as NgZone } from "./_resource-chunk-BDn7tGmL.js";
-import { c as MatFormField, d as MatLabel, f as MatPrefix, l as MatFormFieldControl, p as MatSuffix, r as MAT_FORM_FIELD, s as MatError, t as MatFormFieldModule, u as MatHint } from "./form-field-CWMt-wKM.js";
+import { Qn as Subject } from "./esm5-Doa4YBQt.js";
+import { t as MAT_INPUT_VALUE_ACCESSOR } from "./_input-value-accessor-chunk-B-obuVxP.js";
+import { c as MatFormFieldControl, d as MatPrefix, f as MatSuffix, l as MatHint, n as MAT_FORM_FIELD, o as MatError, s as MatFormField, u as MatLabel } from "./_form-field-chunk-CYLDkoEh.js";
 import { n as _defineProperty } from "./objectSpread2-7HcptuV8.js";
-import { n as ErrorStateMatcher, t as _ErrorStateTracker } from "./_error-state-chunk-CJ8IzNxm.js";
+import { n as ErrorStateMatcher, t as _ErrorStateTracker } from "./_error-state-chunk-BC1H2ohj.js";
 import { t as BidiModule } from "./bidi-CNiwTklS.js";
-// node_modules/@angular/material/fesm2022/_input-value-accessor-chunk.mjs
-var MAT_INPUT_VALUE_ACCESSOR = new InjectionToken("MAT_INPUT_VALUE_ACCESSOR");
+import { MatFormFieldModule } from "./@angular_material_form-field.js";
 // node_modules/@angular/material/fesm2022/input.mjs
 var _MatInput;
 var _MatInputModule;

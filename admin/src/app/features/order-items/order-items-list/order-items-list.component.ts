@@ -34,7 +34,7 @@ export class OrderItemsListComponent {
   readonly loading = signal(true);
   readonly items = signal<AdminOrderItemRow[]>([]);
   readonly total = signal(0);
-  readonly columns = ['order', 'name', 'price', 'quantity', 'total'];
+  readonly columns = ['order', 'promo', 'name', 'price', 'quantity', 'total'];
   readonly statuses = ['PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED', 'CANCELLED'];
   readonly status = signal('');
   readonly hasFilter = computed(() => this.status() !== '');

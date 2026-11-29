@@ -41,6 +41,7 @@ export interface OrderItem {
 export interface Order {
   id: string;
   orderCode?: string;
+  promoCode?: string | null;
   userId?: string;
   totalAmount?: number;
   total?: number;
@@ -58,4 +59,5 @@ export interface CreateOrderDto {
   addressId: string;
   paymentMethod: 'COD' | 'BANKING';
   note?: string;
+  promoCode?: string;
 }

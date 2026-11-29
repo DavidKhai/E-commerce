@@ -100,6 +100,10 @@ export class OrdersListComponent {
     return Number(o.totalAmount ?? o.total ?? 0);
   }
 
+  discountOf(o: AdminOrder): number {
+    return Number(o.discountAmount ?? 0);
+  }
+
   itemName(it: AdminOrder['items'][number]): string {
     return it.productNameSnapshot ?? it.name ?? 'Product';
   }

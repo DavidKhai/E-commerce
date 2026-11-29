@@ -67,6 +67,9 @@
         @for (it of o.items; track it.id) {
           <div>{{ itemName(it) }} × {{ it.quantity }} — {{ itemTotal(it) | vnd }}</div>
         }
+        @if (o.promoCode) {
+          <div>Promo {{ o.promoCode }} — −{{ discountOf(o) | vnd }}</div>
+        }
       </div>
     </mat-card>
   }

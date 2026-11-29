@@ -1,22 +1,23 @@
 import { Ai as setClassMetadata, Bo as ɵɵnextContext, Ha as ɵɵdefineComponent, Ji as ɵɵNgOnChangesFeature, Jo as ɵɵprojectionDef, Jt as Component, Ms as ɵɵtemplateRefExtractor, Nn as NgModule, Ro as ɵɵlistener, S as ViewChild, Sn as Input, Ua as ɵɵdefineDirective, Wa as ɵɵdefineNgModule, Wn as Renderer2, Xi as ɵɵadvance, Xs as ɵɵviewQuery, Yi as ɵɵProvidersFeature, Yo as ɵɵproperty, a as ContentChildren, ca as ɵɵclassProp, co as ɵɵelementStart, fa as ɵɵconditionalCreate, fn as ElementRef, go as ɵɵgetInheritedFactory, ia as ɵɵattribute, js as ɵɵtemplate, ls as ɵɵreference, pa as ɵɵcontentQuery, pr as ViewEncapsulation, qi as ɵɵInheritDefinitionFeature, qo as ɵɵprojection, r as ChangeDetectorRef, ro as ɵɵelement, so as ɵɵelementEnd, ss as ɵɵqueryRefresh, ua as ɵɵconditional, un as Directive, zn as Output, zo as ɵɵloadQuery } from "./core-kAmoMmf0.js";
 import { G as InjectionToken, In as forwardRef, K as Injector, L as EventEmitter, Tr as inject, Wi as signal, da as ɵɵdefineInjector, ga as ɵɵnamespaceHTML, nt as NgZone, va as ɵɵnamespaceSVG } from "./_resource-chunk-BDn7tGmL.js";
-import { t as coerceBooleanProperty } from "./coercion-jtlG8Yt7.js";
+import { t as coerceBooleanProperty } from "./coercion-QBkGw7uN.js";
 import "./platform-BQORMX3T.js";
 import "./private-By7Y6-eX.js";
 import { Qn as Subject, g as takeUntil, tn as merge, ur as Subscription } from "./esm5-Doa4YBQt.js";
 import { t as Platform } from "./_platform-chunk-D6v-si6H.js";
 import { r as coerceNumberProperty } from "./_element-chunk-BV4sO0sp.js";
 import { t as _CdkPrivateStyleLoader } from "./_style-loader-chunk-DE6qwH3y.js";
-import { i as RippleRenderer, n as MAT_RIPPLE_GLOBAL_OPTIONS, t as _StructuralStylesLoader } from "./_structural-styles-chunk-0UX58J8g.js";
-import { t as _animationsDisabled } from "./_animation-chunk-CsMb2Szd.js";
-import { d as _getFocusedElementPierceShadowDom, o as CdkObserveContent, s as ObserversModule } from "./a11y-Caqkmnrr.js";
-import { i as ListKeyManager, r as SelectionModel, t as MatPseudoCheckboxModule } from "./_pseudo-checkbox-module-chunk-ZizxzR5_.js";
+import { a as RippleRenderer, n as MAT_RIPPLE_GLOBAL_OPTIONS, t as _StructuralStylesLoader } from "./_structural-styles-chunk-eHZZCaOO.js";
+import { n as _animationsDisabled } from "./_animation-chunk-Bi08uEPk.js";
+import { c as ObserversModule, p as _getFocusedElementPierceShadowDom, s as CdkObserveContent } from "./a11y-AL0Tl_XK.js";
+import { n as ListKeyManager, t as SelectionModel } from "./_selection-model-chunk-DKd-v6TQ.js";
 import { t as hasModifierKey } from "./keycodes-DL40huTC.js";
 import { NG_VALUE_ACCESSOR } from "./@angular_forms.js";
 import { Y as NgTemplateOutlet } from "./common-BHeJvgue.js";
 import { t as BidiModule } from "./bidi-CNiwTklS.js";
 import { n as _defineProperty } from "./objectSpread2-7HcptuV8.js";
-import { t as MatRippleModule } from "./_ripple-module-chunk-BlbP2loO.js";
+import { t as MatPseudoCheckboxModule } from "./_pseudo-checkbox-module-chunk-BUkSYHsl.js";
+import { t as MatRippleModule } from "./_ripple-module-chunk-DkPzDcr7.js";
 // node_modules/@angular/cdk/fesm2022/_focus-key-manager-chunk.mjs
 var FocusKeyManager = class extends ListKeyManager {
 	constructor(..._args) {

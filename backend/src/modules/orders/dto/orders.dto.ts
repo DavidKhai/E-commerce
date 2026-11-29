@@ -14,6 +14,7 @@ export class CreateOrderDto {
   @IsString() addressId!: string;
   @IsIn(['COD', 'BANKING']) paymentMethod!: string;
   @IsOptional() @IsString() @MaxLength(500) note?: string;
+  @IsOptional() @IsString() @MaxLength(30) promoCode?: string;
 }
 
 export class ListOrdersQuery {

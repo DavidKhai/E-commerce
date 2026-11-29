@@ -1,7 +1,7 @@
-import { c as FocusMonitor, i as InteractivityChecker, r as FocusTrapFactory } from "./a11y-Caqkmnrr.js";
+import { a as InteractivityChecker, i as FocusTrapFactory, u as FocusMonitor } from "./a11y-AL0Tl_XK.js";
 import { E as DOCUMENT, G as InjectionToken, K as Injector, L as EventEmitter, Tr as inject, Wi as signal, ba as ɵɵrestoreView, da as ɵɵdefineInjector, nt as NgZone, ya as ɵɵresetView } from "./_resource-chunk-BDn7tGmL.js";
 import { i as Directionality, t as BidiModule } from "./bidi-CNiwTklS.js";
-import { t as coerceBooleanProperty } from "./coercion-jtlG8Yt7.js";
+import { t as coerceBooleanProperty } from "./coercion-QBkGw7uN.js";
 import { t as hasModifierKey } from "./keycodes-DL40huTC.js";
 import { t as Platform } from "./_platform-chunk-D6v-si6H.js";
 import { r as coerceNumberProperty } from "./_element-chunk-BV4sO0sp.js";
@@ -9,7 +9,7 @@ import "./platform-BQORMX3T.js";
 import { _ as ViewportRuler, i as CdkScrollableModule, r as CdkScrollable } from "./scrolling-CmEbO2U4.js";
 import { Ai as setClassMetadata, Bo as ɵɵnextContext, Ha as ɵɵdefineComponent, Hn as QueryList, Jo as ɵɵprojectionDef, Jt as Component, Nn as NgModule, Os as ɵɵstyleProp, Ro as ɵɵlistener, S as ViewChild, Sn as Input, Wa as ɵɵdefineNgModule, Wn as Renderer2, Xi as ɵɵadvance, Xs as ɵɵviewQuery, Yi as ɵɵProvidersFeature, a as ContentChildren, ca as ɵɵclassProp, co as ɵɵelementStart, fa as ɵɵconditionalCreate, fn as ElementRef, go as ɵɵgetInheritedFactory, ho as ɵɵgetCurrentView, i as ContentChild, ia as ɵɵattribute, pa as ɵɵcontentQuery, pr as ViewEncapsulation, qi as ɵɵInheritDefinitionFeature, qo as ɵɵprojection, r as ChangeDetectorRef, so as ɵɵelementEnd, ss as ɵɵqueryRefresh, ua as ɵɵconditional, vr as afterNextRender, zn as Output, zo as ɵɵloadQuery } from "./core-kAmoMmf0.js";
 import { Ct as take, Qn as Subject, Tt as debounceTime, Xt as filter, g as takeUntil, tn as merge, vn as map, x as startWith, xt as mapTo, yt as delay } from "./esm5-Doa4YBQt.js";
-import { t as _animationsDisabled } from "./_animation-chunk-CsMb2Szd.js";
+import { n as _animationsDisabled } from "./_animation-chunk-Bi08uEPk.js";
 import { n as _defineProperty } from "./objectSpread2-7HcptuV8.js";
 // node_modules/@angular/material/fesm2022/sidenav.mjs
 var _MatDrawerContent;

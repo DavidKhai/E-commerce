@@ -11,6 +11,7 @@ import { Address } from '../../core/models/order.model';
 import { AddressService } from '../../core/services/address.service';
 import { CartService } from '../../core/services/cart.service';
 import { OrderService } from '../../core/services/order.service';
+import { PromoPreview, PromoService } from '../../core/services/promo.service';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { LangLinkPipe } from '../../shared/pipes/lang-link.pipe';
@@ -40,6 +41,7 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
 export class CheckoutComponent {
   private readonly addressesApi = inject(AddressService);
   private readonly orders = inject(OrderService);
+  private readonly promos = inject(PromoService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   readonly cartService = inject(CartService);
@@ -49,6 +51,11 @@ export class CheckoutComponent {
   readonly error = signal<string | null>(null);
   readonly addresses = signal<Address[]>([]);
   readonly done = signal<string | null>(null);
+  readonly promoCode = signal('');
+  readonly promoApplying = signal(false);
+  readonly promoError = signal<string | null>(null);
+  readonly promo = signal<PromoPreview | null>(null);
+  readonly promoEnabled = signal(true);
   selectedAddressId: string | null = null;
   paymentMethod: 'COD' | 'BANKING' = 'COD';
 
@@ -86,11 +93,39 @@ export class CheckoutComponent {
     if (!this.cartService.cart()) {
       this.cartService.load().subscribe({ error: () => undefined });
     }
+    this.promos.enabled().subscribe({
+      next: (f) => this.promoEnabled.set(!!f.promoEnabled),
+      error: () => this.promoEnabled.set(true),
+    });
   }
 
   canPlace(): boolean {
     const c = this.cartService.cart();
     return !!c && c.items.length > 0 && (this.selectedAddressId !== null || this.addressForm.valid);
+  }
+
+  applyPromo(): void {
+    const code = this.promoCode().trim();
+    if (!code) return;
+    this.promoApplying.set(true);
+    this.promoError.set(null);
+    this.promos.preview(code).subscribe({
+      next: (p) => {
+        this.promo.set(p);
+        this.promoApplying.set(false);
+      },
+      error: (err) => {
+        this.promo.set(null);
+        this.promoApplying.set(false);
+        this.promoError.set(err?.error?.error?.message ?? 'Invalid promo code.');
+      },
+    });
+  }
+
+  removePromo(): void {
+    this.promo.set(null);
+    this.promoCode.set('');
+    this.promoError.set(null);
   }
 
   placeOrder(): void {
@@ -100,7 +135,14 @@ export class CheckoutComponent {
     this.placing.set(true);
     this.error.set(null);
     const proceed = (addressId: string) => {
-      this.orders.create({ addressId, paymentMethod: this.paymentMethod }).subscribe({
+      const promo = this.promoEnabled() ? this.promo() : null;
+      this.orders
+        .create({
+          addressId,
+          paymentMethod: this.paymentMethod,
+          ...(promo ? { promoCode: promo.code } : {}),
+        })
+        .subscribe({
         next: (order) => {
           this.placing.set(false);
           this.cartService.clearLocal();

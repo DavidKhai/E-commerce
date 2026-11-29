@@ -1,76 +1,17 @@
 import { Ai as setClassMetadata, Ha as ɵɵdefineComponent, Ji as ɵɵNgOnChangesFeature, Jo as ɵɵprojectionDef, Jt as Component, Nn as NgModule, O as booleanAttribute, Ro as ɵɵlistener, S as ViewChild, Sn as Input, Wa as ɵɵdefineNgModule, Xi as ɵɵadvance, Xs as ɵɵviewQuery, Yi as ɵɵProvidersFeature, Yo as ɵɵproperty, ca as ɵɵclassProp, co as ɵɵelementStart, f as HostAttributeToken, fa as ɵɵconditionalCreate, fn as ElementRef, ia as ɵɵattribute, ls as ɵɵreference, pr as ViewEncapsulation, qo as ɵɵprojection, r as ChangeDetectorRef, ro as ɵɵelement, rt as numberAttribute, sa as ɵɵclassMap, so as ɵɵelementEnd, ss as ɵɵqueryRefresh, to as ɵɵdomProperty, ua as ɵɵconditional, zn as Output, zo as ɵɵloadQuery } from "./core-kAmoMmf0.js";
 import { G as InjectionToken, In as forwardRef, K as Injector, L as EventEmitter, Tr as inject, da as ɵɵdefineInjector, va as ɵɵnamespaceSVG } from "./_resource-chunk-BDn7tGmL.js";
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from "./@angular_forms.js";
-import { c as FocusMonitor } from "./a11y-Caqkmnrr.js";
+import { u as FocusMonitor } from "./a11y-AL0Tl_XK.js";
 import { t as _CdkPrivateStyleLoader } from "./_style-loader-chunk-DE6qwH3y.js";
 import "./private-By7Y6-eX.js";
 import { t as FORM_FIELD } from "./signals-BwXXoxY6.js";
-import { n as _defineProperty } from "./objectSpread2-7HcptuV8.js";
+import { t as _MatInternalFormField } from "./_internal-form-field-chunk-ChjHNE9e.js";
 import { t as _IdGenerator } from "./_id-generator-chunk-CaDseNCF.js";
-import { t as _animationsDisabled } from "./_animation-chunk-CsMb2Szd.js";
-import { r as MatRipple, t as _StructuralStylesLoader } from "./_structural-styles-chunk-0UX58J8g.js";
+import { n as _animationsDisabled } from "./_animation-chunk-Bi08uEPk.js";
+import { r as MatRipple, t as _StructuralStylesLoader } from "./_structural-styles-chunk-eHZZCaOO.js";
 import { t as BidiModule } from "./bidi-CNiwTklS.js";
 import "./platform-BQORMX3T.js";
-// node_modules/@angular/material/fesm2022/_internal-form-field-chunk.mjs
-var _MatInternalFormField2;
-var _MatInternalFormField = class {
-	constructor() {
-		_defineProperty(this, "labelPosition", "after");
-	}
-};
-_MatInternalFormField2 = _MatInternalFormField;
-_defineProperty(_MatInternalFormField, "ɵfac", function _MatInternalFormField_Factory(__ngFactoryType__) {
-	return new (__ngFactoryType__ || _MatInternalFormField2)();
-});
-_defineProperty(_MatInternalFormField, "ɵcmp", (function() {
-	return /*@__PURE__*/ ɵɵdefineComponent({
-		type: _MatInternalFormField2,
-		selectors: [[
-			"",
-			"mat-internal-form-field",
-			""
-		]],
-		hostAttrs: [
-			1,
-			"mdc-form-field",
-			"mat-internal-form-field"
-		],
-		hostVars: 2,
-		hostBindings: function _MatInternalFormField_HostBindings(rf, ctx) {
-			if (rf & 2) ɵɵclassProp("mdc-form-field--align-end", ctx.labelPosition === "before");
-		},
-		inputs: { labelPosition: "labelPosition" },
-		ngContentSelectors: ["*"],
-		decls: 1,
-		vars: 0,
-		template: function _MatInternalFormField_Template(rf, ctx) {
-			if (rf & 1) {
-				ɵɵprojectionDef();
-				ɵɵprojection(0);
-			}
-		},
-		styles: [".mat-internal-form-field {\n  -moz-osx-font-smoothing: grayscale;\n  -webkit-font-smoothing: antialiased;\n  display: inline-flex;\n  align-items: center;\n  vertical-align: middle;\n}\n.mat-internal-form-field > label, .mat-internal-form-field > .mat-internal-form-field-label {\n  margin-left: 0;\n  margin-right: auto;\n  padding-left: 4px;\n  padding-right: 0;\n  order: 0;\n}\n[dir=rtl] .mat-internal-form-field > label, [dir=rtl] .mat-internal-form-field > .mat-internal-form-field-label {\n  margin-left: auto;\n  margin-right: 0;\n  padding-left: 0;\n  padding-right: 4px;\n}\n\n.mdc-form-field--align-end > label, .mdc-form-field--align-end > .mat-internal-form-field-label {\n  margin-left: auto;\n  margin-right: 0;\n  padding-left: 0;\n  padding-right: 4px;\n  order: -1;\n}\n[dir=rtl] .mdc-form-field--align-end .mdc-form-field--align-end label, [dir=rtl] .mdc-form-field--align-end .mdc-form-field--align-end .mat-internal-form-field-label {\n  margin-left: 0;\n  margin-right: auto;\n  padding-left: 4px;\n  padding-right: 0;\n}\n"],
-		encapsulation: 2
-	});
-})());
-(() => {
-	(typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(_MatInternalFormField, [{
-		type: Component,
-		args: [{
-			selector: "[mat-internal-form-field]",
-			template: "<ng-content></ng-content>",
-			encapsulation: ViewEncapsulation.None,
-			host: {
-				"class": "mdc-form-field mat-internal-form-field",
-				"[class.mdc-form-field--align-end]": "labelPosition === \"before\""
-			},
-			styles: [".mat-internal-form-field {\n  -moz-osx-font-smoothing: grayscale;\n  -webkit-font-smoothing: antialiased;\n  display: inline-flex;\n  align-items: center;\n  vertical-align: middle;\n}\n.mat-internal-form-field > label, .mat-internal-form-field > .mat-internal-form-field-label {\n  margin-left: 0;\n  margin-right: auto;\n  padding-left: 4px;\n  padding-right: 0;\n  order: 0;\n}\n[dir=rtl] .mat-internal-form-field > label, [dir=rtl] .mat-internal-form-field > .mat-internal-form-field-label {\n  margin-left: auto;\n  margin-right: 0;\n  padding-left: 0;\n  padding-right: 4px;\n}\n\n.mdc-form-field--align-end > label, .mdc-form-field--align-end > .mat-internal-form-field-label {\n  margin-left: auto;\n  margin-right: 0;\n  padding-left: 0;\n  padding-right: 4px;\n  order: -1;\n}\n[dir=rtl] .mdc-form-field--align-end .mdc-form-field--align-end label, [dir=rtl] .mdc-form-field--align-end .mdc-form-field--align-end .mat-internal-form-field-label {\n  margin-left: 0;\n  margin-right: auto;\n  padding-left: 4px;\n  padding-right: 0;\n}\n"]
-		}]
-	}], null, { labelPosition: [{
-		type: Input,
-		args: [{ required: true }]
-	}] });
-})();
+import { n as _defineProperty } from "./objectSpread2-7HcptuV8.js";
 // node_modules/@angular/material/fesm2022/slide-toggle.mjs
 var _MatSlideToggle;
 var _MatSlideToggleModule;

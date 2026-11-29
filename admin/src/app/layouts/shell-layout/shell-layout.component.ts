@@ -32,6 +32,7 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { path: '/products', label: 'Products', icon: 'inventory_2' },
       { path: '/categories', label: 'Categories', icon: 'category' },
+      { path: '/promos', label: 'Promos', icon: 'discount' },
     ],
   },
   {

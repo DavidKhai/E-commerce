@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import configuration, { validateEnv } from './config/configuration';
 import { PrismaModule } from './database/prisma.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { PromosModule } from './modules/promos/promos.module';
 import { AddressesModule } from './modules/addresses/addresses.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
@@ -30,6 +31,7 @@ import { SettingsModule } from './modules/settings/settings.module';
     ProductsModule,
     CartModule,
     OrdersModule,
+    PromosModule,
     PaymentsModule,
     RolesModule,
     DashboardModule,

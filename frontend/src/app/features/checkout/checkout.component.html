@@ -79,9 +79,59 @@
       <mat-card-content>
         @if (cartService.cart(); as c) {
           <p>{{ c.itemCount }} {{ 'items' | t }}</p>
+          @for (it of c.items; track it.id) {
+            <div class="toolbar-row order-item-row">
+              <img
+                class="item-thumb"
+                [src]="it.product.image || 'https://via.placeholder.com/96x96?text=No+Image'"
+                [alt]="it.product.name"
+                loading="lazy"
+              />
+              <span>{{ it.product.name }} × {{ it.quantity }}</span>
+              <span class="spacer"></span>
+              <span class="price">{{ it.lineTotal | vnd }}</span>
+            </div>
+          }
+          <hr />
           <p>
             {{ 'Total' | t }}: <span class="price">{{ c.subtotal | vnd }}</span>
           </p>
+          @if (promoEnabled()) {
+            <div class="toolbar-row promo-row">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'Promo code' | t }}</mat-label>
+                <input
+                  matInput
+                  [value]="promoCode()"
+                  (input)="promoCode.set($any($event.target).value)"
+                  (keyup.enter)="applyPromo()"
+                  placeholder="SALE10"
+                  style="text-transform: uppercase"
+                />
+              </mat-form-field>
+              <button
+                mat-raised-button
+                color="accent"
+                [disabled]="promoApplying() || !promoCode().trim()"
+                (click)="applyPromo()"
+              >
+                {{ (promoApplying() ? 'Checking...' : 'Apply') | t }}
+              </button>
+            </div>
+          }
+          @if (promoError()) {
+            <p class="error-text" role="alert">{{ (promoError() ?? '') | t }}</p>
+          }
+          @if (promo(); as p) {
+            <p>
+              {{ 'Discount' | t }} ({{ p.code }}):
+              <span class="price">−{{ p.discount | vnd }}</span>
+              <button mat-button color="warn" (click)="removePromo()">{{ 'Remove' | t }}</button>
+            </p>
+            <p>
+              <strong>{{ 'Payable' | t }}: <span class="price">{{ p.total | vnd }}</span></strong>
+            </p>
+          }
           <p class="muted">{{ 'Shipping fee is calculated at confirmation (currently free).' | t }}</p>
         }
       </mat-card-content>

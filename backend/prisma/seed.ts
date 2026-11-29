@@ -60,6 +60,11 @@ async function seedSettings() {
     update: {},
     create: { key: 'timelogin', name: 'Thời gian đăng nhập (phút)', value: '15', active: true },
   });
+  await prisma.setting.upsert({
+    where: { key: 'promo_enabled' },
+    update: {},
+    create: { key: 'promo_enabled', name: 'Bật promo (storefront)', value: 'true', active: true },
+  });
   console.log('Seed xong: settings mac dinh.');
 }
 

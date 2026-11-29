@@ -22,3 +22,26 @@ mat-radio-group {
     grid-template-columns: 1fr;
   }
 }
+.order-item-row {
+  align-items: center;
+}
+// Hàng nhập promo: field co giãn, nút cao tối thiểu 44px để cùng trục giữa với ô nhập.
+.promo-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  .mat-mdc-form-field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  button {
+    flex: none;
+    min-height: 44px;
+  }
+}
+.item-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: none;
+}

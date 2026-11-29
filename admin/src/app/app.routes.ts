@@ -52,6 +52,12 @@ export const routes: Routes = [
         title: 'Category',
       },
       {
+        path: 'promos',
+        loadComponent: () =>
+          import('./features/promos/promos-list/promos-list.component').then((m) => m.PromosListComponent),
+        title: 'Promo',
+      },
+      {
         path: 'orders',
         loadComponent: () => import('./features/orders/orders-list/orders-list.component').then((m) => m.OrdersListComponent),
         title: 'Order',

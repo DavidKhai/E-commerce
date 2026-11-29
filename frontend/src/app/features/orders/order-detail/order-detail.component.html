@@ -44,6 +44,12 @@
       <p>
         {{ 'Shipping fee' | t }}: <span class="price">{{ NumberRef(o.shippingFee) | vnd }}</span>
       </p>
+      @if (NumberRef(o.discountAmount ?? 0) > 0) {
+        <p>
+          {{ 'Discount' | t }}{{ o.promoCode ? ' (' + o.promoCode + ')' : '' }}:
+          <span class="price">−{{ NumberRef(o.discountAmount ?? 0) | vnd }}</span>
+        </p>
+      }
       <p>
         {{ 'Total' | t }}: <span class="price">{{ totalOf(o) | vnd }}</span>
       </p>

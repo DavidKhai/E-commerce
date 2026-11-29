@@ -47,6 +47,10 @@
             <span class="badge badge-neutral"><span class="dot" aria-hidden="true"></span>{{ r.orderStatus }}</span>
           </td>
         </ng-container>
+        <ng-container matColumnDef="promo">
+          <th mat-header-cell *matHeaderCellDef>Promo</th>
+          <td mat-cell *matCellDef="let r">{{ r.promoCode ?? '—' }}</td>
+        </ng-container>
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>Product (snapshot)</th>
           <td mat-cell *matCellDef="let r">{{ r.name }}</td>
