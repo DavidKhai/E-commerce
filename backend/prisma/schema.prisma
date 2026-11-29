@@ -146,6 +146,17 @@ model Translation {
   @@index([languageId])
 }
 
+// Cau hinh van hanh (vd thoi gian login). Khong co chuc nang xoa.
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique // ma dinh danh, vd: timelogin
+  name      String // ten hien thi trong admin
+  value     String   @default("")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Cart {
   id        String     @id @default(cuid())
   userId    String     @unique

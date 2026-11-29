@@ -54,6 +54,7 @@ const NAV_SECTIONS: NavSection[] = [
       { path: '/refresh-tokens', label: 'Sessions', icon: 'vpn_key', adminOnly: true },
       { path: '/languages', label: 'Languages', icon: 'translate', adminOnly: true },
       { path: '/translations', label: 'Translations', icon: 'language', adminOnly: true },
+      { path: '/settings', label: 'Settings', icon: 'settings', adminOnly: true },
     ],
   },
 ];

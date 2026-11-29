@@ -1,0 +1,46 @@
+<h2 mat-dialog-title>Edit setting</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="dlg-grid" novalidate>
+    <div class="field">
+      <label for="dlg-s-key">Key</label>
+      <input
+        id="dlg-s-key"
+        class="pill-input"
+        formControlName="key"
+        [readonly]="!!data.setting"
+        autocomplete="off"
+        placeholder="timelogin"
+      />
+    </div>
+    <div class="field">
+      <label for="dlg-s-name">Name</label>
+      <input
+        id="dlg-s-name"
+        class="pill-input"
+        formControlName="name"
+        autocomplete="off"
+        placeholder="Thời gian đăng nhập (phút)"
+      />
+    </div>
+    <div class="field">
+      <label for="dlg-s-value">Value</label>
+      <input
+        id="dlg-s-value"
+        class="pill-input"
+        formControlName="value"
+        autocomplete="off"
+        placeholder="15"
+      />
+    </div>
+    <div class="field field-row">
+      <mat-slide-toggle color="primary" formControlName="active">Active</mat-slide-toggle>
+      @if (isLoginTime) {
+        <p class="field-hint">Setting timelogin luôn bật, không thể tắt.</p>
+      }
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close()">Cancel</button>
+  <button mat-flat-button color="primary" class="save-btn" [disabled]="form.invalid" (click)="save()">Save</button>
+</mat-dialog-actions>

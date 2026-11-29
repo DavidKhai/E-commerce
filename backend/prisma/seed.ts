@@ -47,6 +47,20 @@ async function main() {
   });
   console.log(`Seed xong: roles + admin ${email}`);
   await seedLanguages();
+  await seedSettings();
+}
+
+/**
+ * Setting van hanh mac dinh (idempotent, khong ghi de gia tri admin da sua).
+ * timelogin = so phut duy tri login storefront (admin console giu 15 phut).
+ */
+async function seedSettings() {
+  await prisma.setting.upsert({
+    where: { key: 'timelogin' },
+    update: {},
+    create: { key: 'timelogin', name: 'Thời gian đăng nhập (phút)', value: '15', active: true },
+  });
+  console.log('Seed xong: settings mac dinh.');
 }
 
 /**

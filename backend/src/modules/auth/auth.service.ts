@@ -9,6 +9,7 @@ import { Response } from 'express';
 import { createHash, randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../database/prisma.service';
+import { SettingsService } from '../settings/settings.service';
 import { cookieNames, CookiePair } from './cookies';
 import { ChangePasswordDto, LoginDto, RegisterDto } from './dto/auth.dto';
 
@@ -50,6 +51,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly settings: SettingsService,
   ) {}
 
   private baseCookies(): CookiePair {
@@ -72,10 +74,29 @@ export class AuthService {
     return this.config.get<boolean>('app.cookieSecure', false);
   }
 
-  private setCookies(res: Response, access: string, refresh: string, refreshExp: Date, names: CookiePair) {
+  private setCookies(
+    res: Response,
+    access: string,
+    refresh: string,
+    refreshExp: Date,
+    names: CookiePair,
+    accessTtlMs: number,
+  ) {
     const base = { httpOnly: true, sameSite: 'lax' as const, secure: this.cookieSecure, path: '/' };
-    res.cookie(names.access, access, { ...base, maxAge: 15 * 60 * 1000 });
+    res.cookie(names.access, access, { ...base, maxAge: accessTtlMs });
     res.cookie(names.refresh, refresh, { ...base, path: '/api/auth', expires: refreshExp });
+  }
+
+  /**
+   * TTL access token (giay). Storefront lay tu setting `timelogin` (phut);
+   * admin console giu mac dinh 15 phut. Frontend khong tu refresh nen day
+   * chinh la thoi gian login thuc te: het han -> 401 -> client tu dang xuat.
+   */
+  private async sessionTtlSec(origin: string | string[] | undefined): Promise<number> {
+    const names = this.cookiesFor(origin);
+    if (names.access !== this.baseCookies().access) return 15 * 60; // admin console
+    const minutes = await this.settings.loginMinutes();
+    return minutes * 60;
   }
 
   private clearCookies(res: Response, names: CookiePair) {
@@ -84,10 +105,10 @@ export class AuthService {
   }
 
   /** jti = id cua refresh-token session cap kem: revoke session -> access token het hieu luc ngay. */
-  private signAccess(userId: string, email: string, roles: string[], jti: string) {
+  private signAccess(userId: string, email: string, roles: string[], jti: string, expiresInSec: number) {
     return this.jwt.sign(
       { sub: userId, email, roles, jti },
-      { secret: this.config.getOrThrow('app.accessSecret'), expiresIn: 900 },
+      { secret: this.config.getOrThrow('app.accessSecret'), expiresIn: expiresInSec },
     );
   }
 
@@ -119,9 +140,10 @@ export class AuthService {
       include: { userRoles: { include: { role: true } } },
     });
     const roles = user.userRoles.map((ur) => ur.role.name);
+    const ttl = await this.sessionTtlSec(origin);
     const refresh = await this.issueRefresh(user.id);
-    const access = this.signAccess(user.id, user.email, roles, refresh.record.id);
-    this.setCookies(res, access, refresh.token, refresh.expiresAt, this.cookiesFor(origin));
+    const access = this.signAccess(user.id, user.email, roles, refresh.record.id, ttl);
+    this.setCookies(res, access, refresh.token, refresh.expiresAt, this.cookiesFor(origin), ttl * 1000);
     return { user: toAuthUser(user) };
   }
 
@@ -134,9 +156,10 @@ export class AuthService {
     const ok = await bcrypt.compare(dto.password, user.passwordHash);
     if (!ok) throw new UnauthorizedException('Email hoac mat khau khong dung.');
     const roles = user.userRoles.map((ur) => ur.role.name);
+    const ttl = await this.sessionTtlSec(origin);
     const refresh = await this.issueRefresh(user.id);
-    const access = this.signAccess(user.id, user.email, roles, refresh.record.id);
-    this.setCookies(res, access, refresh.token, refresh.expiresAt, this.cookiesFor(origin));
+    const access = this.signAccess(user.id, user.email, roles, refresh.record.id, ttl);
+    this.setCookies(res, access, refresh.token, refresh.expiresAt, this.cookiesFor(origin), ttl * 1000);
     return { user: toAuthUser(user) };
   }
 
@@ -186,8 +209,9 @@ export class AuthService {
       where: { id: stored.id },
       data: { revokedAt: new Date(), replacedById: next.record.id },
     });
-    const access = this.signAccess(user.id, user.email, roles, next.record.id);
-    this.setCookies(res, access, next.token, next.expiresAt, names);
+    const ttl = await this.sessionTtlSec(AuthService.originOf(req));
+    const access = this.signAccess(user.id, user.email, roles, next.record.id, ttl);
+    this.setCookies(res, access, next.token, next.expiresAt, names, ttl * 1000);
     return { user: toAuthUser(user) };
   }
 

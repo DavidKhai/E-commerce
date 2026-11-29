@@ -16,6 +16,7 @@ import { PaymentsModule } from './modules/payments/payments.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { LanguagesModule } from './modules/languages/languages.module';
+import { SettingsModule } from './modules/settings/settings.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { LanguagesModule } from './modules/languages/languages.module';
     RolesModule,
     DashboardModule,
     LanguagesModule,
+    SettingsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: HttpExceptionFilter },

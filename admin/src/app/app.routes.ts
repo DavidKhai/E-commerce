@@ -113,6 +113,13 @@ export const routes: Routes = [
         canActivate: [requireAdmin],
         title: 'Translations',
       },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/settings/settings-list/settings-list.component').then((m) => m.SettingsListComponent),
+        canActivate: [requireAdmin],
+        title: 'Settings',
+      },
     ],
   },
   { path: '**', redirectTo: '' },
