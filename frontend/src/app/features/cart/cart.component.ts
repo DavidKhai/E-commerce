@@ -9,6 +9,9 @@ import { Cart } from '../../core/models/cart.model';
 import { CartService } from '../../core/services/cart.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { LoadingComponent } from '../../shared/components/loading.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LangLinkPipe } from '../../shared/pipes/lang-link.pipe';
+import { I18nService } from '../../core/services/i18n.service';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
 
 @Component({
@@ -24,16 +27,18 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
     LoadingComponent,
     EmptyStateComponent,
     VndPipe,
+    TranslatePipe,
+    LangLinkPipe,
   ],
   template: `
-    <h1 class="page-title">Cart</h1>
+    <h1 class="page-title">{{ 'Cart' | t }}</h1>
     @if (loading()) {
       <app-loading message="Loading cart..." />
     } @else if (error()) {
       <app-empty-state icon="error" [message]="error()!" />
     } @else if (!cart() || cart()!.items.length === 0) {
       <app-empty-state message="Your cart is empty.">
-        <a mat-raised-button color="primary" routerLink="/products">Continue shopping</a>
+        <a mat-raised-button color="primary" [routerLink]="'/products' | lang">{{ 'Continue shopping' | t }}</a>
       </app-empty-state>
     } @else {
       <mat-card>
@@ -44,14 +49,16 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
               [alt]="item.product.name"
             />
             <div class="cart-info">
-              <a [routerLink]="['/products', item.product.slug]">{{ item.product.name }}</a>
+              <a [routerLink]="['/products', item.product.slug] | lang">{{ item.product.name }}</a>
               <p class="price">{{ item.product.price | vnd }}</p>
               @if (item.available !== undefined && item.quantity > item.available) {
-                <p class="error-text" role="alert">Only {{ item.available }} left in stock.</p>
+                <p class="error-text" role="alert">
+                  {{ 'Only' | t }} {{ item.available }} {{ 'left in stock.' | t }}
+                </p>
               }
             </div>
             <mat-form-field appearance="outline" class="qty">
-              <mat-label>SL</mat-label>
+              <mat-label>{{ 'Quantity' | t }}</mat-label>
               <input
                 matInput
                 type="number"
@@ -61,17 +68,25 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
               />
             </mat-form-field>
             <p class="price">{{ item.lineTotal | vnd }}</p>
-            <button mat-button color="warn" (click)="remove(item.id)" [attr.aria-label]="'Remove ' + item.product.name">Delete</button>
+            <button
+              mat-button
+              color="warn"
+              (click)="remove(item.id)"
+              [attr.aria-label]="('Remove' | t) + ' ' + item.product.name"
+            >
+              {{ 'Delete' | t }}
+            </button>
           </div>
         }
         <div class="cart-total">
           <p>
-            Total ({{ cart()!.itemCount }} items): <span class="price">{{ cart()!.subtotal | vnd }}</span>
+            {{ 'Total' | t }} ({{ cart()!.itemCount }} {{ 'items' | t }}):
+            <span class="price">{{ cart()!.subtotal | vnd }}</span>
           </p>
           <div class="toolbar-row">
-            <button mat-button (click)="clear()">Clear cart</button>
-            <button mat-raised-button color="primary" routerLink="/checkout" [disabled]="!canCheckout()">
-              Checkout
+            <button mat-button (click)="clear()">{{ 'Clear cart' | t }}</button>
+            <button mat-raised-button color="primary" [routerLink]="'/checkout' | lang" [disabled]="!canCheckout()">
+              {{ 'Checkout' | t }}
             </button>
           </div>
         </div>
@@ -124,6 +139,7 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
 export class CartComponent {
   private readonly cartApi = inject(CartService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -154,7 +170,7 @@ export class CartComponent {
     this.cartApi.clear().subscribe({
       next: () => {
         this.cart.set(null);
-        void this.router.navigate(['/products']);
+        void this.router.navigate(this.i18n.route(['products']));
       },
       error: () => this.reload(),
     });

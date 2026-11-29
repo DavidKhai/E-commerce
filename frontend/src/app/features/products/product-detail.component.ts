@@ -12,6 +12,9 @@ import { LoginPromptService } from '../../shared/services/login-prompt.service';
 import { ProductService } from '../../core/services/product.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { LoadingComponent } from '../../shared/components/loading.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LangLinkPipe } from '../../shared/pipes/lang-link.pipe';
+import { I18nService } from '../../core/services/i18n.service';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
 
 @Component({
@@ -27,19 +30,21 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
     LoadingComponent,
     EmptyStateComponent,
     VndPipe,
+    TranslatePipe,
+    LangLinkPipe,
   ],
   template: `
     @if (loading()) {
       <app-loading message="Loading product..." />
     } @else if (error()) {
       <app-empty-state icon="error" [message]="error()!">
-        <a routerLink="/products">Back to list</a>
+        <a [routerLink]="'/products' | lang">{{ 'Back to list' | t }}</a>
       </app-empty-state>
     } @else if (product(); as p) {
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <a routerLink="/home">Home</a>
+      <nav class="crumbs" [attr.aria-label]="'Breadcrumb' | t">
+        <a [routerLink]="'/home' | lang">{{ 'Home' | t }}</a>
         <span aria-hidden="true">›</span>
-        <a routerLink="/products">Products</a>
+        <a [routerLink]="'/products' | lang">{{ 'Products' | t }}</a>
         <span aria-hidden="true">›</span>
         <span aria-current="page">{{ p.name }}</span>
       </nav>
@@ -58,19 +63,19 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
               }
             </p>
             @if (p.sku) {
-              <p class="muted">SKU: {{ p.sku }}</p>
+              <p class="muted">{{ 'SKU:' | t }} {{ p.sku }}</p>
             }
             @if (p.category) {
-              <p class="muted">Category: {{ p.category.name }}</p>
+              <p class="muted">{{ 'Category:' | t }} {{ p.category.name }}</p>
             }
             <p class="muted">
               @if (p.stock > 0) {
-                {{ p.stock }} in stock —
+                {{ p.stock }} {{ 'in stock' | t }}
                 @if (p.stock < 10) {
-                  almost gone!
+                  — {{ 'almost gone!' | t }}
                 }
               } @else {
-                Out of stock
+                {{ 'Out of stock' | t }}
               }
             </p>
             @if (p.description) {
@@ -78,11 +83,11 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
             }
             <div class="toolbar-row">
               <mat-form-field appearance="outline" subscriptSizing="dynamic" class="qty">
-                <mat-label>Quantity</mat-label>
+                <mat-label>{{ 'Quantity' | t }}</mat-label>
                 <input matInput type="number" [(ngModel)]="qty" [min]="1" [max]="p.stock" />
               </mat-form-field>
               <button mat-raised-button color="primary" [disabled]="p.stock <= 0" (click)="addToCart(p)">
-                Add to cart
+                {{ 'Add to cart' | t }}
               </button>
             </div>
           </mat-card-content>
@@ -123,6 +128,7 @@ export class ProductDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly loginPrompt = inject(LoginPromptService);
+  private readonly i18n = inject(I18nService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -148,13 +154,13 @@ export class ProductDetailComponent {
     if (!this.auth.isLoggedIn()) {
       if (!(await this.loginPrompt.ensureLogin())) return;
       this.cart.add(p.id, q, true)?.subscribe({
-        next: () => void this.router.navigate(['/cart']),
+        next: () => void this.router.navigate(this.i18n.route(['cart'])),
         error: () => undefined,
       });
       return;
     }
     const obs = this.cart.add(p.id, q, true);
     if (obs) obs.subscribe({ next: () => undefined, error: () => undefined });
-    void this.router.navigate(['/cart']);
+    void this.router.navigate(this.i18n.route(['cart']));
   }
 }

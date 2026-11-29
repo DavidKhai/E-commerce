@@ -4,17 +4,19 @@ import { MatCardModule } from '@angular/material/card';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { Product } from '../../core/models/product.model';
+import { TranslatePipe } from '../pipes/translate.pipe';
+import { LangLinkPipe } from '../pipes/lang-link.pipe';
 import { VndPipe } from '../pipes/vnd.pipe';
 
 @Component({
   selector: 'app-product-image-dialog',
   standalone: true,
-  imports: [MatDialogModule, MatButtonModule],
+  imports: [MatDialogModule, MatButtonModule, TranslatePipe],
   template: `
     <div class="viewer">
       <img [src]="data.src" [alt]="data.alt" />
       <mat-dialog-actions align="end">
-        <button mat-button mat-dialog-close>Close</button>
+        <button mat-button mat-dialog-close>{{ 'Close' | t }}</button>
       </mat-dialog-actions>
     </div>
   `,
@@ -38,14 +40,14 @@ export class ProductImageDialogComponent {
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [MatCardModule, MatButtonModule, MatDialogModule, RouterLink, VndPipe],
+  imports: [MatCardModule, MatButtonModule, MatDialogModule, RouterLink, VndPipe, TranslatePipe, LangLinkPipe],
   template: `
     <mat-card>
       <button
         type="button"
         class="img-btn"
         (click)="viewImage()"
-        [attr.aria-label]="'View larger image of ' + product().name"
+        [attr.aria-label]="('View larger image of' | t) + ' ' + product().name"
       >
         <img
           [src]="product().image || product().images[0] || 'https://via.placeholder.com/300x200?text=No+Image'"
@@ -54,7 +56,7 @@ export class ProductImageDialogComponent {
         />
       </button>
       <mat-card-content>
-        <a [routerLink]="['/products', product().slug]" class="card-title">{{ product().name }}</a>
+        <a [routerLink]="['/products', product().slug] | lang" class="card-title">{{ product().name }}</a>
         <p class="card-price">
           <span class="price">{{ product().price | vnd }}</span>
           @if (product().compareAtPrice) {
@@ -64,9 +66,9 @@ export class ProductImageDialogComponent {
         </p>
         <p class="muted card-stock">
           @if (product().stock > 0) {
-            <span class="in-stock">{{ product().stock }} in stock</span>
+            <span class="in-stock">{{ product().stock }} {{ 'in stock' | t }}</span>
           } @else {
-            <span class="out-stock">Out of stock</span>
+            <span class="out-stock">{{ 'Out of stock' | t }}</span>
           }
         </p>
       </mat-card-content>
@@ -77,7 +79,7 @@ export class ProductImageDialogComponent {
           [disabled]="product().stock <= 0"
           (click)="add.emit(product())"
         >
-          Add to cart
+          {{ 'Add to cart' | t }}
         </button>
       </mat-card-actions>
     </mat-card>

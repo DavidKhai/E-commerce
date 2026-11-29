@@ -7,6 +7,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LangLinkPipe } from '../../shared/pipes/lang-link.pipe';
+import { I18nService } from '../../core/services/i18n.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { AuthDialogResult } from './login.component';
@@ -22,54 +25,56 @@ import { AuthDialogResult } from './login.component';
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
+    TranslatePipe,
+    LangLinkPipe,
   ],
   template: `
     <mat-card class="card-narrow">
-      <mat-card-title>Sign up</mat-card-title>
+      <mat-card-title>{{ 'Sign up' | t }}</mat-card-title>
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="submit()" class="form-stack">
           <mat-form-field appearance="outline">
-            <mat-label>Full name</mat-label>
+            <mat-label>{{ 'Full name' | t }}</mat-label>
             <input matInput formControlName="name" autocomplete="name" />
             @if (form.controls.name.hasError('required')) {
-              <mat-error>Full name is required</mat-error>
+              <mat-error>{{ 'Full name is required' | t }}</mat-error>
             }
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Email</mat-label>
+            <mat-label>{{ 'Email' | t }}</mat-label>
             <input matInput type="email" formControlName="email" autocomplete="email" />
             @if (form.controls.email.hasError('required')) {
-              <mat-error>Email bắt buộc</mat-error>
+              <mat-error>{{ 'Email is required' | t }}</mat-error>
             } @else if (form.controls.email.hasError('email')) {
-              <mat-error>Invalid email</mat-error>
+              <mat-error>{{ 'Invalid email' | t }}</mat-error>
             }
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Mật khẩu</mat-label>
+            <mat-label>{{ 'Password' | t }}</mat-label>
             <input matInput type="password" formControlName="password" autocomplete="new-password" />
             @if (form.controls.password.hasError('required')) {
-              <mat-error>Mật khẩu bắt buộc</mat-error>
+              <mat-error>{{ 'Password is required' | t }}</mat-error>
             } @else if (form.controls.password.hasError('minlength')) {
-              <mat-error>Minimum 6 characters</mat-error>
+              <mat-error>{{ 'Minimum 6 characters' | t }}</mat-error>
             }
           </mat-form-field>
           @if (error()) {
-            <p class="error-text">{{ error() }}</p>
+            <p class="error-text">{{ (error() ?? '') | t }}</p>
           }
           <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading()">
             @if (loading()) {
               <mat-spinner diameter="18" />
             } @else {
-              Sign up
+              {{ 'Sign up' | t }}
             }
           </button>
         </form>
         <p>
-          Already have an account?
+          {{ 'Already have an account?' | t }}
           @if (inDialog) {
-            <button type="button" class="switch-link" (click)="switchAuth('login')">Sign in</button>
+            <button type="button" class="switch-link" (click)="switchAuth('login')">{{ 'Sign in' | t }}</button>
           } @else {
-            <a routerLink="/auth/login">Sign in</a>
+            <a [routerLink]="'/auth/login' | lang">{{ 'Sign in' | t }}</a>
           }
         </p>
       </mat-card-content>
@@ -108,6 +113,8 @@ export class RegisterComponent {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
+  private readonly i18n = inject(I18nService);
+
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email]],
@@ -143,6 +150,6 @@ export class RegisterComponent {
       this.dialogRef.close(true);
       return;
     }
-    void this.router.navigate(['/']);
+    void this.router.navigate(this.i18n.route(['home']));
   }
 }

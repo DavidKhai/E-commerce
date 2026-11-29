@@ -2,10 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LangLinkPipe } from '../../shared/pipes/lang-link.pipe';
 import { Product } from '../../core/models/product.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { LoginPromptService } from '../../shared/services/login-prompt.service';
+import { I18nService } from '../../core/services/i18n.service';
 import { ProductService } from '../../core/services/product.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { LoadingComponent } from '../../shared/components/loading.component';
@@ -21,28 +24,30 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
     EmptyStateComponent,
     ProductCardComponent,
     MatIconModule,
+    TranslatePipe,
+    LangLinkPipe,
   ],
   template: `
     <section class="banner">
       <div class="banner-text">
-        <h1>Welcome to E-Commerce</h1>
-        <p class="muted">Quality products — great prices every day.</p>
-        <a mat-raised-button color="primary" class="cta-btn" routerLink="/products">
-          Shop now
+        <h1>{{ 'Welcome to E-Commerce' | t }}</h1>
+        <p class="muted">{{ 'Quality products — great prices every day.' | t }}</p>
+        <a mat-raised-button color="primary" class="cta-btn" [routerLink]="'/products' | lang">
+          {{ 'Shop now' | t }}
           <mat-icon aria-hidden="true">arrow_forward</mat-icon>
         </a>
       </div>
-      <div class="banner-art" role="img" aria-label="Online shopping illustration"></div>
+      <div class="banner-art" role="img" [attr.aria-label]="'Online shopping illustration' | t"></div>
     </section>
 
     @if (loading()) {
       <app-loading message="Loading homepage..." />
     } @else {
       <section>
-        <h2>Best sellers</h2>
-        <p class="muted">Top 10 most purchased products.</p>
+        <h2>{{ 'Best sellers' | t }}</h2>
+        <p class="muted">{{ 'Top 10 most purchased products.' | t }}</p>
         @if (featured().length === 0) {
-          <app-empty-state message="No featured products yet." />
+          <app-empty-state [message]="'No featured products yet.' | t" />
         } @else {
           <div class="grid-products home-row">
             @for (p of featured(); track p.id) {
@@ -54,8 +59,8 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
 
       @if (sale().length > 0) {
         <section>
-          <h2>Today&apos;s deals</h2>
-          <p class="muted">Same-day-only offers on the products below.</p>
+          <h2>{{ "Today's deals" | t }}</h2>
+          <p class="muted">{{ 'Same-day-only offers on the products below.' | t }}</p>
           <div class="grid-products home-row">
             @for (p of sale(); track p.id) {
               <app-product-card [product]="p" (add)="addToCart($event)" />
@@ -65,13 +70,13 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
       }
 
       <section>
-        <h2>New arrivals</h2>
-        <p class="muted">Top 10 recently added products.</p>
+        <h2>{{ 'New arrivals' | t }}</h2>
+        <p class="muted">{{ 'Top 10 recently added products.' | t }}</p>
         <div class="grid-products home-row">
           @for (p of newest(); track p.id) {
             <app-product-card [product]="p" (add)="addToCart($event)" />
           } @empty {
-            <app-empty-state message="No new products yet." />
+            <app-empty-state [message]="'No new products yet.' | t" />
           }
         </div>
       </section>
@@ -165,6 +170,7 @@ export class HomeComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly loginPrompt = inject(LoginPromptService);
+  private readonly i18n = inject(I18nService);
 
   readonly loading = signal(true);
   readonly featured = signal<Product[]>([]);
@@ -179,7 +185,7 @@ export class HomeComponent {
     if (!this.auth.isLoggedIn()) {
       if (!(await this.loginPrompt.ensureLogin())) return;
       this.cart.add(p.id, 1, true)?.subscribe({
-        next: () => void this.router.navigate(['/cart']),
+        next: () => void this.router.navigate(this.i18n.route(['cart'])),
         error: () => undefined,
       });
       return;

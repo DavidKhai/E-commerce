@@ -1,15 +1,16 @@
 import { Component, input } from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TranslatePipe } from '../pipes/translate.pipe';
 
 @Component({
   selector: 'app-loading',
   standalone: true,
-  imports: [MatProgressSpinnerModule],
+  imports: [MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="loading-wrap">
       <mat-spinner diameter="40" />
       @if (message()) {
-        <p class="muted">{{ message() }}</p>
+        <p class="muted">{{ message() | t }}</p>
       }
     </div>
   `,

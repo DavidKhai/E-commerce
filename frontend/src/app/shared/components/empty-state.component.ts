@@ -1,14 +1,15 @@
 import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslatePipe } from '../pipes/translate.pipe';
 
 @Component({
   selector: 'app-empty-state',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [MatIconModule, TranslatePipe],
   template: `
     <div class="empty-wrap">
       <mat-icon class="empty-icon">{{ icon() }}</mat-icon>
-      <p class="muted">{{ message() }}</p>
+      <p class="muted">{{ message() | t }}</p>
       <ng-content />
     </div>
   `,

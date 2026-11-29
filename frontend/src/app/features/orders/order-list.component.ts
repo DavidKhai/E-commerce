@@ -11,6 +11,8 @@ import { Order } from '../../core/models/order.model';
 import { OrderService } from '../../core/services/order.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { LoadingComponent } from '../../shared/components/loading.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LangLinkPipe } from '../../shared/pipes/lang-link.pipe';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
 
 export const ORDER_STATUS_LABEL: Record<string, string> = {
@@ -36,50 +38,52 @@ export const ORDER_STATUS_LABEL: Record<string, string> = {
     LoadingComponent,
     EmptyStateComponent,
     VndPipe,
+    TranslatePipe,
+    LangLinkPipe,
   ],
   template: `
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a routerLink="/home">Home</a>
+    <nav class="crumbs" [attr.aria-label]="'Breadcrumb' | t">
+      <a [routerLink]="'/home' | lang">{{ 'Home' | t }}</a>
       <span aria-hidden="true">›</span>
-      <span aria-current="page">My orders</span>
+      <span aria-current="page">{{ 'My orders' | t }}</span>
     </nav>
     <div class="page-head">
-      <h1 class="page-title">My orders</h1>
+      <h1 class="page-title">{{ 'My orders' | t }}</h1>
     </div>
     <div class="toolbar-row">
       <mat-form-field appearance="outline">
-        <mat-label>Status</mat-label>
+        <mat-label>{{ 'Status' | t }}</mat-label>
         <mat-select [(value)]="status" (selectionChange)="onStatus()">
-          <mat-option value="">All</mat-option>
+          <mat-option value="">{{ 'All' | t }}</mat-option>
           @for (s of statuses; track s) {
-            <mat-option [value]="s">{{ label(s) }}</mat-option>
+            <mat-option [value]="s">{{ label(s) | t }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
       @if (status) {
-        <button mat-button (click)="clearStatus()">Clear filter</button>
+        <button mat-button (click)="clearStatus()">{{ 'Clear filter' | t }}</button>
       }
-      <span class="muted">{{ total() }} orders</span>
+      <span class="muted">{{ total() }} {{ 'orders' | t }}</span>
     </div>
     @if (loading()) {
       <app-loading message="Loading orders..." />
     } @else if (items().length === 0) {
       <app-empty-state message="You have no orders yet.">
-        <a mat-raised-button color="primary" routerLink="/products">Shop now</a>
+        <a mat-raised-button color="primary" [routerLink]="'/products' | lang">{{ 'Shop now' | t }}</a>
       </app-empty-state>
     } @else {
       @for (o of items(); track o.id) {
         <mat-card class="order-card">
           <div class="toolbar-row">
             <strong>#{{ o.orderCode ?? o.id.slice(0, 8) }}</strong>
-            <span class="badge badge-{{ statusTone(o.status) }}">{{ label(o.status) }}</span>
+            <span class="badge badge-{{ statusTone(o.status) }}">{{ label(o.status) | t }}</span>
             <span class="spacer"></span>
             <span class="price">{{ totalOf(o) | vnd }}</span>
             <a
               mat-icon-button
-              [routerLink]="['/orders', o.id]"
-              matTooltip="View"
-              [attr.aria-label]="'View order ' + (o.orderCode ?? o.id)"
+              [routerLink]="['/orders', o.id] | lang"
+              [matTooltip]="'View' | t"
+              [attr.aria-label]="('View order' | t) + ' ' + (o.orderCode ?? o.id)"
             >
               <mat-icon aria-hidden="true">visibility</mat-icon>
             </a>

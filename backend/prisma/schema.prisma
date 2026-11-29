@@ -123,6 +123,29 @@ model Product {
   @@index([name])
 }
 
+model Language {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  strings   Translation[]
+
+  @@index([isActive])
+}
+
+model Translation {
+  id         String   @id @default(cuid())
+  key        String
+  languageId String
+  language   Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  value      String   @default("")
+
+  @@unique([key, languageId])
+  @@index([languageId])
+}
+
 model Cart {
   id        String     @id @default(cuid())
   userId    String     @unique

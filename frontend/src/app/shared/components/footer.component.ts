@@ -1,29 +1,31 @@
 import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../pipes/translate.pipe';
+import { LangLinkPipe } from '../pipes/lang-link.pipe';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule, RouterLink, TranslatePipe, LangLinkPipe],
   template: `
     <footer class="footer">
       <div class="container footer-grid">
         <div>
-          <strong class="footer-brand">E-Commerce</strong>
-          <p class="muted">Shop online — great prices, fast delivery.</p>
-          <nav class="footer-links" aria-label="Quick links">
-            <a routerLink="/home">Home</a>
-            <a routerLink="/products">Products</a>
-            <a routerLink="/cart">Cart</a>
+          <strong class="footer-brand">{{ 'E-Commerce' | t }}</strong>
+          <p class="muted">{{ 'Shop online — great prices, fast delivery.' | t }}</p>
+          <nav class="footer-links" [attr.aria-label]="'Quick links' | t">
+            <a [routerLink]="'/home' | lang">{{ 'Home' | t }}</a>
+            <a [routerLink]="'/products' | lang">{{ 'Products' | t }}</a>
+            <a [routerLink]="'/cart' | lang">{{ 'Cart' | t }}</a>
           </nav>
         </div>
         <div>
-          <strong class="footer-heading">Contact</strong>
+          <strong class="footer-heading">{{ 'Contact' | t }}</strong>
           <ul class="contact-list">
             <li>
               <mat-icon aria-hidden="true">location_on</mat-icon>
-              <span>Binh Thanh, Ho Chi Minh City</span>
+              <span>{{ 'Binh Thanh, Ho Chi Minh City' | t }}</span>
             </li>
             <li>
               <mat-icon aria-hidden="true">email</mat-icon>
@@ -36,10 +38,10 @@ import { RouterLink } from '@angular/router';
           </ul>
         </div>
         <div>
-          <strong class="footer-heading">Store location</strong>
+          <strong class="footer-heading">{{ 'Store location' | t }}</strong>
           <iframe
             class="shop-map"
-            title="Store map in Binh Thanh"
+            [attr.title]="'Store map in Binh Thanh' | t"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
             src="https://www.google.com/maps?q=Binh+Thanh,+Ho+Chi+Minh+City&output=embed"
@@ -47,7 +49,7 @@ import { RouterLink } from '@angular/router';
         </div>
       </div>
       <div class="copyright">
-        <div class="container">© 2026 E-Commerce. All rights reserved.</div>
+        <div class="container">{{ '© 2026 E-Commerce. All rights reserved.' | t }}</div>
       </div>
     </footer>
   `,

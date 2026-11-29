@@ -12,6 +12,9 @@ import { AddressService } from '../../core/services/address.service';
 import { CartService } from '../../core/services/cart.service';
 import { OrderService } from '../../core/services/order.service';
 import { LoadingComponent } from '../../shared/components/loading.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LangLinkPipe } from '../../shared/pipes/lang-link.pipe';
+import { I18nService } from '../../core/services/i18n.service';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
 
 @Component({
@@ -28,27 +31,31 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
     MatSelectModule,
     LoadingComponent,
     VndPipe,
+    TranslatePipe,
+    LangLinkPipe,
   ],
   template: `
-    <h1 class="page-title">Checkout</h1>
+    <h1 class="page-title">{{ 'Checkout' | t }}</h1>
     @if (loading()) {
       <app-loading message="Preparing your order..." />
     } @else if (done(); as orderId) {
       <mat-card class="card-narrow">
-        <mat-card-title>Order placed successfully!</mat-card-title>
+        <mat-card-title>{{ 'Order placed successfully!' | t }}</mat-card-title>
         <mat-card-content>
-          <p>Thank you for shopping with us. Your order has been recorded.</p>
-          <a mat-raised-button color="primary" [routerLink]="['/orders', orderId]">View order details</a>
+          <p>{{ 'Thank you for shopping with us. Your order has been recorded.' | t }}</p>
+          <a mat-raised-button color="primary" [routerLink]="['/orders', orderId] | lang">
+            {{ 'View order details' | t }}
+          </a>
         </mat-card-content>
       </mat-card>
     } @else {
       <div class="checkout-grid">
         <mat-card>
-          <mat-card-title>Shipping address</mat-card-title>
+          <mat-card-title>{{ 'Shipping address' | t }}</mat-card-title>
           <mat-card-content>
             @if (addresses().length > 0) {
               <mat-form-field appearance="outline">
-                <mat-label>Choose a saved address</mat-label>
+                <mat-label>{{ 'Choose a saved address' | t }}</mat-label>
                 <mat-select [(value)]="selectedAddressId">
                   @for (a of addresses(); track a.id) {
                     <mat-option [value]="a.id">
@@ -60,55 +67,59 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
             }
             <form [formGroup]="addressForm" class="form-stack">
               <mat-form-field appearance="outline">
-                <mat-label>Recipient</mat-label>
+                <mat-label>{{ 'Recipient' | t }}</mat-label>
                 <input matInput formControlName="receiverName" />
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Phone</mat-label>
+                <mat-label>{{ 'Phone' | t }}</mat-label>
                 <input matInput formControlName="phone" />
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Address</mat-label>
+                <mat-label>{{ 'Address' | t }}</mat-label>
                 <input matInput formControlName="address" />
               </mat-form-field>
               <div class="toolbar-row">
                 <mat-form-field appearance="outline">
-                  <mat-label>Province/City</mat-label>
+                  <mat-label>{{ 'Province/City' | t }}</mat-label>
                   <input matInput formControlName="province" />
                 </mat-form-field>
                 <mat-form-field appearance="outline">
-                  <mat-label>District</mat-label>
+                  <mat-label>{{ 'District' | t }}</mat-label>
                   <input matInput formControlName="district" />
                 </mat-form-field>
                 <mat-form-field appearance="outline">
-                  <mat-label>Ward</mat-label>
+                  <mat-label>{{ 'Ward' | t }}</mat-label>
                   <input matInput formControlName="ward" />
                 </mat-form-field>
               </div>
             </form>
-            <mat-radio-group [value]="paymentMethod" (change)="paymentMethod = $event.value" aria-label="Payment method">
-              <mat-radio-button value="COD">Cash on delivery (COD)</mat-radio-button>
-              <mat-radio-button value="BANKING">Bank transfer</mat-radio-button>
+            <mat-radio-group
+              [value]="paymentMethod"
+              (change)="paymentMethod = $event.value"
+              [attr.aria-label]="'Payment method' | t"
+            >
+              <mat-radio-button value="COD">{{ 'Cash on delivery (COD)' | t }}</mat-radio-button>
+              <mat-radio-button value="BANKING">{{ 'Bank transfer' | t }}</mat-radio-button>
             </mat-radio-group>
             @if (error()) {
-              <p class="error-text" role="alert">{{ error() }}</p>
+              <p class="error-text" role="alert">{{ (error() ?? '') | t }}</p>
             }
             <div class="toolbar-row">
               <button mat-raised-button color="primary" [disabled]="placing() || !canPlace()" (click)="placeOrder()">
-                {{ placing() ? 'Placing order...' : 'Confirm order' }}
+                {{ (placing() ? 'Placing order...' : 'Confirm order') | t }}
               </button>
             </div>
           </mat-card-content>
         </mat-card>
         <mat-card>
-          <mat-card-title>Summary</mat-card-title>
+          <mat-card-title>{{ 'Summary' | t }}</mat-card-title>
           <mat-card-content>
             @if (cartService.cart(); as c) {
-              <p>{{ c.itemCount }} items</p>
+              <p>{{ c.itemCount }} {{ 'items' | t }}</p>
               <p>
-                Total: <span class="price">{{ c.subtotal | vnd }}</span>
+                {{ 'Total' | t }}: <span class="price">{{ c.subtotal | vnd }}</span>
               </p>
-              <p class="muted">Shipping fee is calculated at confirmation (currently free).</p>
+              <p class="muted">{{ 'Shipping fee is calculated at confirmation (currently free).' | t }}</p>
             }
           </mat-card-content>
         </mat-card>
@@ -117,6 +128,14 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
   `,
   styles: [
     `
+      mat-card {
+        padding: 24px;
+      }
+      mat-card-title {
+        display: block;
+        line-height: 1.35;
+        padding-bottom: 16px;
+      }
       .checkout-grid {
         display: grid;
         grid-template-columns: 2fr 1fr;
@@ -150,6 +169,8 @@ export class CheckoutComponent {
   readonly done = signal<string | null>(null);
   selectedAddressId: string | null = null;
   paymentMethod: 'COD' | 'BANKING' = 'COD';
+
+  private readonly i18n = inject(I18nService);
 
   readonly addressForm = this.fb.nonNullable.group({
     receiverName: ['', Validators.required],
@@ -202,7 +223,7 @@ export class CheckoutComponent {
           this.placing.set(false);
           this.cartService.clearLocal();
           this.done.set(order.id);
-          void this.router.navigate(['/orders', order.id]);
+          void this.router.navigate(this.i18n.route(['orders', order.id]));
         },
         error: (err) => {
           this.placing.set(false);

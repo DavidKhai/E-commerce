@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatBadgeModule } from '@angular/material/badge';
@@ -9,6 +9,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { UrlSegment } from '@angular/router';
 import { Category } from '../../core/models/category.model';
 import { Product } from '../../core/models/product.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -16,36 +17,41 @@ import { CartService } from '../../core/services/cart.service';
 import { CategoryService } from '../../core/services/category.service';
 import { ProductService } from '../../core/services/product.service';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LangLinkPipe } from '../../shared/pipes/lang-link.pipe';
+import { I18nService } from '../../core/services/i18n.service';
 import type { AuthDialogResult } from '../../features/auth/login.component';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [MatToolbarModule, MatButtonModule, MatIconModule, MatBadgeModule, MatMenuModule, MatDialogModule, MatAutocompleteModule, ReactiveFormsModule, RouterLink, VndPipe],
+  imports: [MatToolbarModule, MatButtonModule, MatIconModule, MatBadgeModule, MatMenuModule, MatDialogModule, MatAutocompleteModule, ReactiveFormsModule, RouterLink, VndPipe, TranslatePipe, LangLinkPipe],
   template: `
     <mat-toolbar color="primary" class="site-header">
-      <a mat-button routerLink="/home" class="brand">E-Commerce</a>
+      <a mat-button [routerLink]="'/home' | lang" class="brand">
+        <img src="images/Logo.png" alt="Clothing Store" class="brand-logo" />
+      </a>
       <button mat-flat-button class="cat-btn" [matMenuTriggerFor]="catMenu">
-        Categories
-        <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
-      </button>
-      <mat-menu #catMenu="matMenu" class="cat-menu">
-        @for (c of categories(); track c.id) {
-          <button mat-menu-item [routerLink]="['/products']" [queryParams]="{ categoryId: c.id }">
-            <mat-icon aria-hidden="true">category</mat-icon>
-            <span>{{ c.name }}</span>
-          </button>
-        } @empty {
-          <button mat-menu-item disabled>No categories yet</button>
-        }
-      </mat-menu>
+          {{ 'Categories' | t }}
+          <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+        </button>
+        <mat-menu #catMenu="matMenu" class="cat-menu">
+          @for (c of categories(); track c.id) {
+            <button mat-menu-item [routerLink]="['/products'] | lang" [queryParams]="{ categoryId: c.id }">
+              <mat-icon aria-hidden="true">category</mat-icon>
+              <span>{{ c.name }}</span>
+            </button>
+          } @empty {
+            <button mat-menu-item disabled>{{ 'No categories yet' | t }}</button>
+          }
+        </mat-menu>
       <span class="spacer"></span>
       <div class="hdr-search hdr-search--right">
         <mat-icon aria-hidden="true">search</mat-icon>
         <input
           type="search"
-          placeholder="Search products..."
-          aria-label="Search products"
+          [placeholder]="'Search products...' | t"
+          [attr.aria-label]="'Search products' | t"
           [formControl]="searchControl"
           [matAutocomplete]="auto"
           (keyup.enter)="submitSearch()"
@@ -55,7 +61,7 @@ import type { AuthDialogResult } from '../../features/auth/login.component';
           autoActiveFirstOption
           panelClass="hdr-search-panel"
           (optionSelected)="goToProduct($event.option.value)"
-          aria-label="Product suggestions"
+          [attr.aria-label]="'Product suggestions' | t"
         >
           @for (p of searchResults(); track p.id) {
             <mat-option [value]="p.slug">
@@ -72,7 +78,20 @@ import type { AuthDialogResult } from '../../features/auth/login.component';
           }
         </mat-autocomplete>
       </div>
-      <button mat-icon-button routerLink="/cart" aria-label="Cart">
+      <button mat-button class="lang-btn" [matMenuTriggerFor]="langMenu" aria-label="Language / Ngôn ngữ">
+        <mat-icon aria-hidden="true">language</mat-icon>
+        <span>{{ currentLangLabel() }}</span>
+        <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #langMenu="matMenu" class="lang-menu">
+        @for (l of languageList(); track l.code) {
+          <button mat-menu-item (click)="switchLang(l.code)">
+            <mat-icon aria-hidden="true">{{ i18n.lang() === l.code ? 'check' : 'translate' }}</mat-icon>
+            <span>{{ l.name }} ({{ l.code.toUpperCase() }})</span>
+          </button>
+        }
+      </mat-menu>
+      <button mat-icon-button [routerLink]="'/cart' | lang" [attr.aria-label]="'Cart' | t">
         <mat-icon [matBadge]="cart.itemCount()" matBadgeColor="accent">shopping_cart</mat-icon>
       </button>
       @if (auth.isLoggedIn()) {
@@ -81,21 +100,21 @@ import type { AuthDialogResult } from '../../features/auth/login.component';
           {{ auth.currentUser()?.name }}
         </button>
         <mat-menu #menu="matMenu">
-          <button mat-menu-item routerLink="/profile">
+          <button mat-menu-item [routerLink]="'/profile' | lang">
             <mat-icon aria-hidden="true">person</mat-icon>
-            <span>Account</span>
+            <span>{{ 'Account' | t }}</span>
           </button>
-          <button mat-menu-item routerLink="/orders">
+          <button mat-menu-item [routerLink]="'/orders' | lang">
             <mat-icon aria-hidden="true">receipt_long</mat-icon>
-            <span>Orders</span>
+            <span>{{ 'Orders' | t }}</span>
           </button>
           <button mat-menu-item (click)="logout()">
             <mat-icon aria-hidden="true">logout</mat-icon>
-            <span>Sign out</span>
+            <span>{{ 'Sign out' | t }}</span>
           </button>
         </mat-menu>
       } @else {
-        <button mat-button (click)="openAuth('login')">Sign in</button>
+        <button mat-button (click)="openAuth('login')">{{ 'Sign in' | t }}</button>
       }
     </mat-toolbar>
   `,
@@ -105,12 +124,24 @@ import type { AuthDialogResult } from '../../features/auth/login.component';
         position: sticky;
         top: 0;
         z-index: 100;
+        align-items: center;
+        gap: 8px;
         box-shadow: 0 2px 12px rgba(11, 27, 56, 0.22);
       }
-      .brand {
-        font-size: 20px;
-        font-weight: 800;
-        letter-spacing: -0.01em;
+      mat-toolbar.site-header .brand {
+        height: 52px;
+        min-width: 0;
+        padding: 0;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 8px;
+        flex: none;
+      }
+      .brand-logo {
+        height: 104px;
+        width: auto;
+        flex: none;
       }
       .active-link {
         background: rgba(255, 255, 255, 0.16);
@@ -205,9 +236,32 @@ import type { AuthDialogResult } from '../../features/auth/login.component';
         margin-left: auto;
         white-space: nowrap;
       }
+      .lang-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin: 0 4px;
+      }
       @media (max-width: 760px) {
         .hdr-search {
           display: none;
+        }
+      }
+      @media (max-width: 600px) {
+        mat-toolbar.site-header {
+          gap: 8px;
+          padding: 0 8px;
+        }
+        mat-toolbar.site-header .brand {
+          height: 40px;
+        }
+        .brand-logo {
+          height: 80px;
+        }
+        .cat-btn {
+          padding: 0 10px;
         }
       }
     `,
@@ -216,6 +270,7 @@ import type { AuthDialogResult } from '../../features/auth/login.component';
 export class HeaderComponent {
   readonly auth = inject(AuthService);
   readonly cart = inject(CartService);
+  readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly categoriesApi = inject(CategoryService);
@@ -224,6 +279,19 @@ export class HeaderComponent {
   readonly categories = signal<Category[]>([]);
   readonly searchResults = signal<Product[]>([]);
   readonly searchControl = new FormControl('', { nonNullable: true });
+  readonly languageList = computed(() => {
+    const langs = this.i18n.languages();
+    return langs.length
+      ? langs
+      : [
+          { code: 'en', name: 'English', isActive: true },
+          { code: 'vi', name: 'Tiếng Việt', isActive: true },
+        ];
+  });
+  readonly currentLangLabel = computed(() => {
+    const code = this.i18n.lang();
+    return (this.languageList().find((l) => l.code === code)?.code ?? code).toUpperCase();
+  });
 
   async openAuth(mode: 'login' | 'register'): Promise<void> {
     const ref =
@@ -269,15 +337,29 @@ export class HeaderComponent {
       .subscribe((items) => this.searchResults.set(items));
   }
 
+  /** Doi ngon ngu: dich ngay + doi URL sang prefix moi, giu nguyen trang hien tai. */
+  async switchLang(code: string): Promise<void> {
+    if (code === this.i18n.lang()) return;
+    await this.i18n.setLang(code);
+    const tree = this.router.parseUrl(this.router.url);
+    const segs = tree.root.children['primary']?.segments;
+    if (segs?.length && /^[a-z]{2,3}$/i.test(segs[0].path)) {
+      segs[0].path = code;
+    } else if (segs) {
+      segs.unshift(new UrlSegment(code, {}));
+    }
+    await this.router.navigateByUrl(tree);
+  }
+
   goToProduct(slug: string): void {
     this.clearSearch();
-    void this.router.navigate(['/products', slug]);
+    void this.router.navigate(this.i18n.route(['products', slug]));
   }
 
   submitSearch(): void {
     const s = this.searchControl.value.trim();
     this.clearSearch();
-    void this.router.navigate(['/products'], { queryParams: { search: s || undefined } });
+    void this.router.navigate(this.i18n.route(['products']), { queryParams: { search: s || undefined } });
   }
 
   private clearSearch(): void {
@@ -288,7 +370,7 @@ export class HeaderComponent {
   logout(): void {
     this.auth.logout().subscribe(() => {
       this.cart.clearLocal();
-      void this.router.navigate(['/']);
+      void this.router.navigate(this.i18n.route(['home']));
     });
   }
 }

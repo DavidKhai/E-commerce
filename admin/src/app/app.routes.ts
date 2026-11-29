@@ -99,6 +99,20 @@ export const routes: Routes = [
         canActivate: [requireAdmin],
         title: 'UserRole',
       },
+      {
+        path: 'languages',
+        loadComponent: () =>
+          import('./features/languages/languages-list.component').then((m) => m.LanguagesListComponent),
+        canActivate: [requireAdmin],
+        title: 'Language',
+      },
+      {
+        path: 'translations',
+        loadComponent: () =>
+          import('./features/translations/translations.component').then((m) => m.TranslationsComponent),
+        canActivate: [requireAdmin],
+        title: 'Translations',
+      },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -52,6 +52,8 @@ const NAV_SECTIONS: NavSection[] = [
       { path: '/roles', label: 'Roles', icon: 'admin_panel_settings', adminOnly: true },
       { path: '/user-roles', label: 'User roles', icon: 'manage_accounts', adminOnly: true },
       { path: '/refresh-tokens', label: 'Sessions', icon: 'vpn_key', adminOnly: true },
+      { path: '/languages', label: 'Languages', icon: 'translate', adminOnly: true },
+      { path: '/translations', label: 'Translations', icon: 'language', adminOnly: true },
     ],
   },
 ];
@@ -74,7 +76,7 @@ const NAV_SECTIONS: NavSection[] = [
     <mat-sidenav-container class="admin-shell">
       <mat-sidenav #sidenav [mode]="isHandset() ? 'over' : 'side'" [opened]="!isHandset()">
         <div class="side-logo">
-          <span class="side-mark" aria-hidden="true">A</span>
+          <img src="images/Logo.png" alt="Clothing Store" class="side-logo-img" />
           <span class="side-name">Admin</span>
         </div>
         <mat-nav-list>
@@ -143,17 +145,11 @@ const NAV_SECTIONS: NavSection[] = [
         gap: 10px;
         padding: 18px 20px 6px;
       }
-      .side-mark {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 30px;
-        height: 30px;
+      .side-logo-img {
+        width: 34px;
+        height: 34px;
         border-radius: 8px;
-        background: #2ebd85;
-        color: #fff;
-        font-weight: 800;
-        font-size: 16px;
+        object-fit: cover;
         flex: none;
       }
       .side-name {

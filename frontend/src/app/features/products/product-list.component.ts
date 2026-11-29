@@ -11,11 +11,13 @@ import { Product, ProductQuery } from '../../core/models/product.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { LoginPromptService } from '../../shared/services/login-prompt.service';
+import { I18nService } from '../../core/services/i18n.service';
 import { CategoryService } from '../../core/services/category.service';
 import { ProductService } from '../../core/services/product.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { LoadingComponent } from '../../shared/components/loading.component';
 import { ProductCardComponent } from '../../shared/components/product-card.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-product-list',
@@ -30,45 +32,51 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
     LoadingComponent,
     EmptyStateComponent,
     ProductCardComponent,
+    TranslatePipe,
   ],
   template: `
-    <h1 class="page-title">Products</h1>
+    <h1 class="page-title">{{ 'Products' | t }}</h1>
     <div class="toolbar-row">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Search</mat-label>
-        <input matInput [(ngModel)]="filter.search" (keyup.enter)="apply()" placeholder="Product name..." />
+        <mat-label>{{ 'Search' | t }}</mat-label>
+        <input
+          matInput
+          [(ngModel)]="filter.search"
+          (keyup.enter)="apply()"
+          [placeholder]="'Product name...' | t"
+        />
       </mat-form-field>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Category</mat-label>
+        <mat-label>{{ 'Category' | t }}</mat-label>
         <mat-select [(ngModel)]="filter.categoryId" (selectionChange)="apply()">
-          <mat-option value="">All</mat-option>
+          <mat-option value="">{{ 'All' | t }}</mat-option>
           @for (c of categories(); track c.id) {
             <mat-option [value]="c.id">{{ c.name }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Min price</mat-label>
+        <mat-label>{{ 'Min price' | t }}</mat-label>
         <input matInput type="number" [(ngModel)]="filter.minPrice" (change)="apply()" min="0" />
       </mat-form-field>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Max price</mat-label>
+        <mat-label>{{ 'Max price' | t }}</mat-label>
         <input matInput type="number" [(ngModel)]="filter.maxPrice" (change)="apply()" min="0" />
       </mat-form-field>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Sort by</mat-label>
+        <mat-label>{{ 'Sort by' | t }}</mat-label>
         <mat-select [(ngModel)]="filter.sort" (selectionChange)="apply()">
-          <mat-option value="newest">Newest</mat-option>
-          <mat-option value="bestselling">Best selling</mat-option>
-          <mat-option value="price_asc">Price: low to high</mat-option>
-          <mat-option value="price_desc">Price: high to low</mat-option>
+          <mat-option value="newest">{{ 'Newest' | t }}</mat-option>
+          <mat-option value="bestselling">{{ 'Best selling' | t }}</mat-option>
+          <mat-option value="price_asc">{{ 'Price: low to high' | t }}</mat-option>
+          <mat-option value="price_desc">{{ 'Price: high to low' | t }}</mat-option>
         </mat-select>
       </mat-form-field>
-      <button mat-raised-button color="primary" (click)="apply()">Filter</button>
+      <button mat-raised-button color="primary" (click)="apply()">{{ 'Filter' | t }}</button>
       @if (hasActiveFilter()) {
-        <button mat-button (click)="resetFilters()">Clear filters</button>
+        <button mat-button (click)="resetFilters()">{{ 'Clear filters' | t }}</button>
       }
-      <span class="muted">{{ total() }} products</span>
+      <span class="muted">{{ total() }} {{ 'products' | t }}</span>
     </div>
 
     @if (loading()) {
@@ -119,6 +127,7 @@ export class ProductListComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly loginPrompt = inject(LoginPromptService);
+  private readonly i18n = inject(I18nService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -172,7 +181,7 @@ export class ProductListComponent {
     if (!this.auth.isLoggedIn()) {
       if (!(await this.loginPrompt.ensureLogin())) return;
       this.cart.add(p.id, 1, true)?.subscribe({
-        next: () => void this.router.navigate(['/cart']),
+        next: () => void this.router.navigate(this.i18n.route(['cart'])),
         error: () => undefined,
       });
       return;

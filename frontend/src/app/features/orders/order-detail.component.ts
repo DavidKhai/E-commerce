@@ -9,7 +9,10 @@ import { OrderService } from '../../core/services/order.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { LoadingComponent } from '../../shared/components/loading.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LangLinkPipe } from '../../shared/pipes/lang-link.pipe';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
+import { I18nService } from '../../core/services/i18n.service';
 import { ORDER_STATUS_LABEL } from './order-list.component';
 
 @Component({
@@ -22,29 +25,35 @@ import { ORDER_STATUS_LABEL } from './order-list.component';
     LoadingComponent,
     EmptyStateComponent,
     VndPipe,
+    TranslatePipe,
+    LangLinkPipe,
   ],
   template: `
     @if (loading()) {
       <app-loading message="Loading order..." />
     } @else if (error()) {
       <app-empty-state icon="error" [message]="error()!">
-        <a routerLink="/orders">Back to list</a>
+        <a [routerLink]="'/orders' | lang">{{ 'Back to list' | t }}</a>
       </app-empty-state>
     } @else if (order(); as o) {
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <a routerLink="/home">Home</a>
+      <nav class="crumbs" [attr.aria-label]="'Breadcrumb' | t">
+        <a [routerLink]="'/home' | lang">{{ 'Home' | t }}</a>
         <span aria-hidden="true">›</span>
-        <a routerLink="/orders">Orders</a>
+        <a [routerLink]="'/orders' | lang">{{ 'Orders' | t }}</a>
         <span aria-hidden="true">›</span>
         <span aria-current="page">#{{ o.orderCode ?? o.id.slice(0, 8) }}</span>
       </nav>
       <div class="page-head">
         <div>
-          <h1 class="page-title">Order #{{ o.orderCode ?? o.id.slice(0, 8) }}</h1>
-          <p class="muted status-line">Status: {{ ORDER_STATUS_LABEL[o.status] ?? o.status }}</p>
+          <h1 class="page-title">{{ 'Order' | t }} #{{ o.orderCode ?? o.id.slice(0, 8) }}</h1>
+          <p class="muted status-line">
+            {{ 'Status' | t }}: {{ (ORDER_STATUS_LABEL[o.status] ?? o.status) | t }}
+          </p>
         </div>
         @if (o.status === 'PENDING' || o.status === 'CONFIRMED') {
-          <button mat-raised-button color="warn" class="cancel-btn" (click)="cancel(o.id)">Cancel order</button>
+          <button mat-raised-button color="warn" class="cancel-btn" (click)="cancel(o.id)">
+            {{ 'Cancel order' | t }}
+          </button>
         }
       </div>
       <mat-card>
@@ -64,12 +73,12 @@ import { ORDER_STATUS_LABEL } from './order-list.component';
           }
           <hr />
           <p>
-            Shipping fee: <span class="price">{{ NumberRef(o.shippingFee) | vnd }}</span>
+            {{ 'Shipping fee' | t }}: <span class="price">{{ NumberRef(o.shippingFee) | vnd }}</span>
           </p>
           <p>
-            Total: <span class="price">{{ totalOf(o) | vnd }}</span>
+            {{ 'Total' | t }}: <span class="price">{{ totalOf(o) | vnd }}</span>
           </p>
-          <p class="muted">Payment: {{ o.payment?.method }} — {{ o.paymentStatus }}</p>
+          <p class="muted">{{ 'Payment' | t }}: {{ o.payment?.method }} — {{ o.paymentStatus }}</p>
         </mat-card-content>
       </mat-card>
     }
@@ -115,6 +124,7 @@ export class OrderDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
+  private readonly i18n = inject(I18nService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -138,16 +148,25 @@ export class OrderDetailComponent {
 
   cancel(id: string): void {
     this.dialog
-      .open(ConfirmDialogComponent, { data: { title: 'Cancel order', message: 'Are you sure you want to cancel this order? Stock will be restored.', confirmText: 'Confirm' } })
+      .open(ConfirmDialogComponent, {
+        data: {
+          title: 'Cancel order',
+          message: 'Are you sure you want to cancel this order? Stock will be restored.',
+          confirmText: 'Confirm',
+        },
+      })
       .afterClosed()
       .subscribe((ok: boolean) => {
         if (!ok) return;
         this.orders.cancel(id).subscribe({
           next: (o) => {
             this.order.set(o);
-            this.snack.open('Order cancelled.', 'Close', { duration: 3000 });
+            this.snack.open(this.i18n.t('Order cancelled.'), this.i18n.t('Close'), { duration: 3000 });
           },
-          error: (err) => this.snack.open(err?.error?.error?.message ?? 'Failed to cancel the order.', 'Close', { duration: 3000 }),
+          error: (err) =>
+            this.snack.open(this.i18n.t(err?.error?.error?.message ?? 'Failed to cancel the order.'), this.i18n.t('Close'), {
+              duration: 3000,
+            }),
         });
       });
   }
