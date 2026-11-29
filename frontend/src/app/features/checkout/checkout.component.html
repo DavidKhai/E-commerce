@@ -74,28 +74,30 @@
         </div>
       </mat-card-content>
     </mat-card>
-    <mat-card>
+    <mat-card class="summary-card">
       <mat-card-title>{{ 'Summary' | t }}</mat-card-title>
       <mat-card-content>
         @if (cartService.cart(); as c) {
-          <p>{{ c.itemCount }} {{ 'items' | t }}</p>
+          <p class="summary-count">{{ c.itemCount }} {{ 'items' | t }}</p>
           @for (it of c.items; track it.id) {
-            <div class="toolbar-row order-item-row">
+            <div class="summary-item">
               <img
                 class="item-thumb"
                 [src]="it.product.image || 'https://via.placeholder.com/96x96?text=No+Image'"
                 [alt]="it.product.name"
                 loading="lazy"
               />
-              <span>{{ it.product.name }} × {{ it.quantity }}</span>
-              <span class="spacer"></span>
-              <span class="price">{{ it.lineTotal | vnd }}</span>
+              <div class="summary-info">
+                <span class="summary-name">{{ it.product.name }}</span>
+                <span class="muted summary-qty">× {{ it.quantity }}</span>
+              </div>
+              <span class="price summary-price">{{ it.lineTotal | vnd }}</span>
             </div>
           }
-          <hr />
-          <p>
-            {{ 'Total' | t }}: <span class="price">{{ c.subtotal | vnd }}</span>
-          </p>
+          <div class="summary-total">
+            <span>{{ 'Total' | t }}</span>
+            <span class="price">{{ c.subtotal | vnd }}</span>
+          </div>
           @if (promoEnabled()) {
             <div class="toolbar-row promo-row">
               <mat-form-field appearance="outline" subscriptSizing="dynamic">

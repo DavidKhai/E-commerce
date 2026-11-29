@@ -175,14 +175,16 @@ export class PromosListComponent {
       .afterClosed()
       .subscribe((dto: (SavePromoDto & { id?: string }) | undefined) => {
         if (!dto) return;
-        const { id, ...body } = dto;
-        const req = id ? this.promos.update(id, body) : this.promos.create(body);
+        // Ma (code) la dinh danh bat bien: chi gui khi tao moi, khong gui khi sua
+        // (backend forbidNonWhitelisted se 400 neu thua field).
+        const { id, code, ...body } = dto;
+        const req = id ? this.promos.update(id, body) : this.promos.create({ code, ...body });
         req.subscribe({
           next: () => {
             this.snack.open('Promo saved.', 'Close', { duration: 3000 });
             this.load();
           },
-          error: (err) => this.snack.open(err?.error?.error?.message ?? 'Save failed.', 'Close', { duration: 3000 }),
+          error: (err) => this.snack.open(this.errMsg(err), 'Close', { duration: 5000 }),
         });
       });
   }
@@ -190,8 +192,15 @@ export class PromosListComponent {
   toggle(p: Promo): void {
     this.promos.update(p.id, { active: !p.active }).subscribe({
       next: () => this.load(),
-      error: (err) => this.snack.open(err?.error?.error?.message ?? 'Update failed.', 'Close', { duration: 3000 }),
+      error: (err) => this.snack.open(this.errMsg(err), 'Close', { duration: 5000 }),
     });
+  }
+
+  /** Trich thong bao loi tu ca 2 dang response cua backend. */
+  private errMsg(err: unknown): string {
+    const e = (err as { error?: { error?: { message?: unknown }; message?: unknown } })?.error;
+    const msg = e?.error?.message ?? e?.message ?? 'Save failed.';
+    return Array.isArray(msg) ? String(msg[0] ?? 'Save failed.') : String(msg);
   }
 
   remove(p: Promo): void {

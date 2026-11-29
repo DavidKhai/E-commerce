@@ -1,5 +1,5 @@
-import { Dr as ViewEncapsulation, In as Input, Nl as ɵɵdefineInjector, Sa as ɵɵclassProp, Wi as setClassMetadata, cn as Component, cs as ɵɵprojectionDef, fo as ɵɵdomElementEnd, io as ɵɵdefineNgModule, jc as InjectionToken, no as ɵɵdefineComponent, pl as inject, po as ɵɵdomElementStart, qn as NgModule, ro as ɵɵdefineDirective, ss as ɵɵprojection, wn as Directive } from "./core-d--sFxkn.js";
-import { t as BidiModule } from "./bidi-DjHWmKNL.js";
+import { Ac as InjectionToken, Dr as ViewEncapsulation, In as Input, Ml as ɵɵdefineInjector, Sa as ɵɵclassProp, Wi as setClassMetadata, cn as Component, cs as ɵɵprojectionDef, fl as inject, fo as ɵɵdomElementEnd, io as ɵɵdefineNgModule, no as ɵɵdefineComponent, po as ɵɵdomElementStart, qn as NgModule, ro as ɵɵdefineDirective, ss as ɵɵprojection, wn as Directive } from "./core-BipKS8QU.js";
+import { t as BidiModule } from "./bidi-DwSfX9h3.js";
 import { n as _defineProperty } from "./objectSpread2-7HcptuV8.js";
 // node_modules/@angular/material/fesm2022/card.mjs
 var _MatCard;

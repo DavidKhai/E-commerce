@@ -10,6 +10,9 @@
       [alt]="product().name"
       loading="lazy"
     />
+    @if (product().compareAtPrice) {
+      <span class="card-badge">-{{ discount() }}%</span>
+    }
   </button>
   <mat-card-content>
     <a [routerLink]="['/products', product().slug] | lang" class="card-title">{{ product().name }}</a>
@@ -17,7 +20,6 @@
       <span class="price">{{ product().price | vnd }}</span>
       @if (product().compareAtPrice) {
         <span class="price-old">{{ product().compareAtPrice | vnd }}</span>
-        <span class="badge-sale">-{{ discount() }}%</span>
       }
     </p>
     <p class="muted card-stock">

@@ -13,10 +13,51 @@
     <span aria-current="page">{{ p.name }}</span>
   </nav>
   <div class="detail">
-    <img
-      [src]="p.image || p.images[0] || 'https://via.placeholder.com/500x350?text=No+Image'"
-      [alt]="p.name"
-    />
+    <div>
+      <div
+        class="viewer"
+        tabindex="0"
+        role="application"
+        [attr.aria-label]="('Drag to rotate product image' | t)"
+        (pointerdown)="onTiltStart($event)"
+        (pointermove)="onTiltMove($event)"
+        (pointerup)="onTiltEnd()"
+        (pointercancel)="onTiltEnd()"
+        (pointerleave)="onTiltEnd()"
+        (dblclick)="resetTilt()"
+        (keydown)="onViewerKey($event, photos(p).length)"
+      >
+        <div
+          class="viewer-frame"
+          [class.tilting]="tilting()"
+          [style.transform]="'rotateX(' + rotX() + 'deg) rotateY(' + rotY() + 'deg)'"
+        >
+          <img
+            [src]="photos(p)[photoIndex()] ?? 'https://via.placeholder.com/500x350?text=No+Image'"
+            [alt]="p.name"
+            draggable="false"
+          />
+        </div>
+      </div>
+      @if (photos(p).length > 1) {
+        <div class="thumb-row" role="tablist" [attr.aria-label]="'Product photos' | t">
+          @for (src of photos(p); track src; let i = $index) {
+            <button
+              type="button"
+              class="thumb"
+              [class.active]="i === photoIndex()"
+              (click)="selectPhoto(i)"
+              [attr.aria-label]="('View photo' | t) + ' ' + (i + 1)"
+              [attr.aria-selected]="i === photoIndex()"
+              role="tab"
+            >
+              <img [src]="src" [alt]="''" aria-hidden="true" loading="lazy" draggable="false" />
+            </button>
+          }
+        </div>
+      }
+      <p class="muted viewer-hint">{{ 'Drag to rotate • Double-click to reset' | t }}</p>
+    </div>
     <mat-card>
       <mat-card-title>{{ p.name }}</mat-card-title>
       <mat-card-content>

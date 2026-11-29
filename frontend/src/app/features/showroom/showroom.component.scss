@@ -1,0 +1,62 @@
+.stage-wrap {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #07070d;
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  min-height: 420px;
+}
+.stage {
+  width: 100%;
+  height: min(72vh, 640px);
+  min-height: 420px;
+  cursor: grab;
+  touch-action: none;
+}
+.stage:active {
+  cursor: grabbing;
+}
+.stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.stage-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 7, 13, 0.72);
+}
+.picked {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  margin: 0;
+  max-width: min(360px, calc(100% - 32px));
+  background: rgba(27, 35, 54, 0.92);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #f8fafc;
+}
+.picked mat-card-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.picked-name {
+  flex: 1 1 140px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picked .price {
+  color: #4ade80;
+}
+@media (max-width: 600px) {
+  .stage {
+    height: 60vh;
+  }
+}

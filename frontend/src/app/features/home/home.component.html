@@ -1,5 +1,6 @@
 <section class="banner">
   <div class="banner-text">
+    <span class="banner-badge">SALE</span>
     <h1>{{ 'Welcome to E-Commerce' | t }}</h1>
     <p class="muted">{{ 'Quality products — great prices every day.' | t }}</p>
     <a mat-raised-button color="primary" class="cta-btn" [routerLink]="'/products' | lang">
@@ -8,6 +9,17 @@
     </a>
   </div>
   <div class="banner-art" role="img" [attr.aria-label]="'Online shopping illustration' | t"></div>
+</section>
+
+<section class="showroom-strip">
+  <div>
+    <h2>{{ '3D Showroom' | t }}</h2>
+    <p class="muted">{{ 'Walk through our virtual rack and tap a product to view it.' | t }}</p>
+  </div>
+  <a mat-raised-button color="accent" [routerLink]="['/showroom'] | lang">
+    {{ 'Enter showroom' | t }}
+    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+  </a>
 </section>
 
 @if (loading()) {

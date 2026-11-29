@@ -1,13 +1,48 @@
 .grid-products {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-@media (max-width: 1100px) {
+// Thanh lọc kiểu sàn lớn: gom thành thẻ, dính dưới header khi cuộn.
+.filter-bar {
+  position: sticky;
+  top: 68px;
+  z-index: 50;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+}
+.filter-bar .mat-mdc-form-field {
+  flex: 1 1 150px;
+  min-width: 140px;
+}
+.filter-bar .search-field {
+  flex: 2 1 220px;
+  min-width: 180px;
+}
+.filter-bar button,
+.filter-bar .muted {
+  flex: none;
+}
+@media (min-width: 1500px) {
   .grid-products {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-@media (max-width: 560px) {
+@media (max-width: 1100px) {
   .grid-products {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .filter-bar {
+    top: 60px;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .grid-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

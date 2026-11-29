@@ -3,15 +3,13 @@
   padding: 4px 8px;
   border: 1px solid transparent;
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 .order-card:hover {
-  background: #fef4f4;
-  border-color: #f3b8b8;
-  box-shadow: 0 4px 16px rgba(185, 28, 28, 0.1);
+  background: #f0fdf4;
+  border-color: #15803d;
 }
 .order-card a[mat-icon-button] {
-  color: #b91c1c;
+  color: #15803d;
 }

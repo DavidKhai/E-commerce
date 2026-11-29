@@ -48,6 +48,12 @@ export class ProductDetailComponent {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly product = signal<Product | null>(null);
+  readonly photoIndex = signal(0);
+  readonly rotX = signal(0);
+  readonly rotY = signal(0);
+  readonly tilting = signal(false);
+  private lastX = 0;
+  private lastY = 0;
   qty = 1;
 
   constructor() {
@@ -55,6 +61,9 @@ export class ProductDetailComponent {
     this.products.detail(slug).subscribe({
       next: (p) => {
         this.product.set(p);
+        this.photoIndex.set(0);
+        this.rotX.set(0);
+        this.rotY.set(0);
         this.loading.set(false);
       },
       error: (err) => {
@@ -62,6 +71,52 @@ export class ProductDetailComponent {
         this.loading.set(false);
       },
     });
+  }
+
+  /** Tat ca anh cua san pham (anh chinh + anh phu, bo trung). */
+  photos(p: Product): string[] {
+    const all = [p.image, ...(p.images ?? [])].filter((s): s is string => !!s);
+    return [...new Set(all)];
+  }
+
+  selectPhoto(i: number): void {
+    this.photoIndex.set(i);
+    this.rotX.set(0);
+    this.rotY.set(0);
+  }
+
+  onTiltStart(event: PointerEvent): void {
+    this.tilting.set(true);
+    this.lastX = event.clientX;
+    this.lastY = event.clientY;
+    (event.currentTarget as Element | null)?.setPointerCapture?.(event.pointerId);
+  }
+
+  onTiltMove(event: PointerEvent): void {
+    if (!this.tilting()) return;
+    const dx = event.clientX - this.lastX;
+    const dy = event.clientY - this.lastY;
+    this.lastX = event.clientX;
+    this.lastY = event.clientY;
+    this.rotY.set(this.rotY() + dx * 0.45);
+    this.rotX.set(Math.max(-22, Math.min(22, this.rotX() - dy * 0.3)));
+  }
+
+  onTiltEnd(): void {
+    this.tilting.set(false);
+  }
+
+  resetTilt(): void {
+    this.rotX.set(0);
+    this.rotY.set(0);
+  }
+
+  onViewerKey(event: KeyboardEvent, count: number): void {
+    if (event.key === 'ArrowRight') this.selectPhoto((this.photoIndex() + 1) % count);
+    else if (event.key === 'ArrowLeft') this.selectPhoto((this.photoIndex() - 1 + count) % count);
+    else if (event.key === '0') this.resetTilt();
+    else return;
+    event.preventDefault();
   }
 
   async addToCart(p: Product): Promise<void> {

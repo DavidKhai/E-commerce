@@ -1,4 +1,4 @@
-// Design System: Admin Console — hiện đại, tối giản (Angular Material M3 + semantic tokens).
+// Design System: Admin Console — tông sáng, nhấn xanh lá.
 // Quy ước: màu chữ/ý nghĩa dùng token bên dưới, KHÔNG hardcode hex trong component;
 // icon luôn đi kèm text (hoặc aria-label); tôn trọng prefers-reduced-motion.
 @use '@angular/material' as mat;
@@ -13,8 +13,8 @@ $theme: mat.define-theme(
       tertiary: mat.$blue-palette,
     ),
     typography: (
-      brand-family: 'Montserrat, Inter, Roboto, sans-serif',
-      plain-family: 'Montserrat, Inter, Roboto, sans-serif',
+      brand-family: 'Montserrat, Roboto, sans-serif',
+      plain-family: 'Montserrat, Roboto, sans-serif',
     ),
   )
 );
@@ -134,7 +134,7 @@ body {
 
 body {
   margin: 0;
-  font-family: 'Montserrat', 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Montserrat', Roboto, 'Helvetica Neue', Arial, sans-serif;
   background: var(--admin-bg);
   color: var(--admin-text);
   font-size: 15px;

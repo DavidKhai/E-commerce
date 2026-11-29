@@ -3,7 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { Cart } from '../../core/models/cart.model';
 import { CartService } from '../../core/services/cart.service';
@@ -23,7 +25,9 @@ import { VndPipe } from '../../shared/pipes/vnd.pipe';
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
+    MatTooltipModule,
     LoadingComponent,
     EmptyStateComponent,
     VndPipe,

@@ -4,11 +4,13 @@
 
 @include mat.core();
 
+// Design System (tool ui-ux-pro-max): Trust + Flat.
+// Nen green/blue M3 + ghi de hex chinh xac cua tool qua sys tokens.
 $theme: mat.define-theme(
   (
     color: (
       theme-type: light,
-      primary: mat.$azure-palette,
+      primary: mat.$green-palette,
       tertiary: mat.$blue-palette,
     ),
     typography: (
@@ -102,13 +104,29 @@ $theme: mat.define-theme(
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 16px;
-  --color-danger: #b00020;
-  --color-success: #2e7d32;
-  --color-muted: rgba(0, 0, 0, 0.6);
+  --color-primary: #15803d;
+  --color-accent: #0369a1;
+  --color-danger: #dc2626;
+  --color-success: #15803d;
+  --color-muted: #475569;
+  --color-border: #bbf7d0;
 }
 
 html {
   @include mat.all-component-themes($theme);
+  // Hex chinh xac theo tool: primary #15803D, accent #0369A1, destructive #DC2626.
+  --mat-sys-primary: #15803d;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #dcfce7;
+  --mat-sys-on-primary-container: #14532d;
+  --mat-sys-tertiary: #0369a1;
+  --mat-sys-on-tertiary: #ffffff;
+  --mat-sys-tertiary-container: #d7e9f7;
+  --mat-sys-on-tertiary-container: #0c2f47;
+  --mat-sys-error: #dc2626;
+  --mat-sys-on-error: #ffffff;
+  --mat-sys-error-container: #fee2e2;
+  --mat-sys-on-error-container: #7f1d1d;
 }
 
 html,
@@ -119,12 +137,8 @@ body {
 body {
   margin: 0;
   font-family: 'Montserrat', Roboto, 'Helvetica Neue', sans-serif;
-  background:
-    radial-gradient(900px 420px at 12% -120px, rgba(21, 101, 199, 0.07), transparent 60%),
-    radial-gradient(900px 420px at 88% -120px, rgba(46, 125, 50, 0.06), transparent 60%),
-    #f7f9fc;
-  background-attachment: fixed;
-  color: rgba(0, 0, 0, 0.87);
+  background: #f0fdf4;
+  color: #14532d;
 }
 
 .spacer {
@@ -152,6 +166,18 @@ body {
 
 .page-title {
   margin: 8px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+}
+.page-title::before {
+  content: '';
+  width: 6px;
+  align-self: stretch;
+  min-height: 1.2em;
+  border-radius: 3px;
+  background: #22c55e;
 }
 
 .error-text {
@@ -197,12 +223,14 @@ body {
 }
 
 .badge-sale {
-  background: var(--color-danger);
+  background: #15803d;
   color: #fff;
-  border-radius: var(--radius-sm);
-  padding: 2px 8px;
+  border-radius: 999px;
+  padding: 2px 10px;
   font-size: 12px;
+  font-weight: 700;
   margin-left: 8px;
+  white-space: nowrap;
 }
 
 /* Breadcrumb dung chung. */
@@ -274,18 +302,19 @@ body {
   }
 }
 
-/* Nut cham du lon, bo mem. */
+/* Nut cham du lon; Flat: goc 10px, khong do bong. */
 button[mat-raised-button],
 button[mat-flat-button],
 button[mat-stroked-button] {
   min-height: 44px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
-/* Card mem, noi deu. */
+/* Card Flat: nen trang + vien, khong do bong. */
 mat-card {
-  border-radius: 12px !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  border: 1px solid var(--color-border);
   margin-bottom: 16px;
 }
 
@@ -308,7 +337,7 @@ mat-card {
 
 /* Focus ro cho keyboard. */
 :focus-visible {
-  outline: 2px solid #1565c0;
+  outline: 2px solid #15803d;
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -341,7 +370,7 @@ img {
   padding: 8px !important;
   min-width: 240px !important;
   max-width: calc(100vw - 32px) !important;
-  box-shadow: 0 8px 28px rgba(11, 27, 56, 0.16) !important;
+  border: 1px solid var(--color-border) !important;
 }
 
 .mat-mdc-menu-panel .mat-mdc-menu-item {
@@ -351,13 +380,13 @@ img {
 }
 
 .mat-mdc-menu-panel .mat-mdc-menu-item mat-icon {
-  color: #1565c0;
+  color: #15803d;
   margin-right: 4px;
 }
 
 .mat-mdc-menu-panel .mat-mdc-menu-item:hover:not([disabled]),
 .mat-mdc-menu-panel .mat-mdc-menu-item.cdk-focused:not([disabled]) {
-  background: #e8eefc;
+  background: #dcfce7;
 }
 
 /* Dropdown goi y tim kiem tren header: hien day du anh + ten + gia. */
@@ -400,7 +429,7 @@ img {
 
 .hdr-search-panel .mat-mdc-option.mdc-list-item--selected,
 .hdr-search-panel .mat-mdc-option:hover {
-  background: #e8eefc;
+  background: #dcfce7;
 }
 
 /* Ton trong nguoi dung can giam chuyen dong. */

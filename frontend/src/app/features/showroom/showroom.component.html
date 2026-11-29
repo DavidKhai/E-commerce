@@ -1,0 +1,34 @@
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ '3D Showroom' | t }}</h1>
+    <p class="page-subtitle muted">{{ 'Drag to rotate. Click a product to view details.' | t }}</p>
+  </div>
+  <a mat-raised-button color="primary" [routerLink]="['/products'] | lang">
+    {{ 'Shop now' | t }}
+  </a>
+</div>
+
+<div class="stage-wrap">
+  <div #stage class="stage" role="application" [attr.aria-label]="'3D product showroom' | t"></div>
+  @if (loading()) {
+    <div class="stage-overlay">
+      <app-loading message="Preparing showroom..." />
+    </div>
+  }
+  @if (error()) {
+    <div class="stage-overlay">
+      <app-empty-state icon="error" [message]="(error() ?? '') | t" />
+    </div>
+  }
+  @if (!loading() && !error() && selected(); as p) {
+    <mat-card class="picked">
+      <mat-card-content>
+        <strong class="picked-name">{{ p.name }}</strong>
+        <span class="price">{{ p.price | vnd }}</span>
+        <a mat-raised-button color="primary" [routerLink]="['/products', p.slug] | lang">
+          {{ 'View details' | t }}
+        </a>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

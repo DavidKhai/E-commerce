@@ -4,7 +4,17 @@
   z-index: 100;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 2px 12px rgba(11, 27, 56, 0.22);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+}
+/* Dải accent rực rỡ dưới header, không ảnh hưởng tương phản chữ. */
+.site-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: #22c55e;
 }
 mat-toolbar.site-header .brand {
   height: 52px;
@@ -29,12 +39,11 @@ mat-toolbar.site-header .brand {
 }
 .cat-btn {
   background: #ffffff;
-  color: #0b1b38;
+  color: #14532d;
   border-radius: 999px;
   font-weight: 700;
   padding: 0 16px;
   min-height: 40px;
-  box-shadow: 0 2px 8px rgba(11, 27, 56, 0.3);
 }
 .cat-btn {
   display: inline-flex;
@@ -61,13 +70,11 @@ mat-toolbar.site-header .brand {
   padding: 0 16px;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 2px 8px rgba(11, 27, 56, 0.25);
-  transition: box-shadow 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  transition: border-color 0.15s ease;
 }
 .hdr-search:focus-within {
-  box-shadow:
-    0 0 0 3px rgba(255, 255, 255, 0.55),
-    0 4px 14px rgba(11, 27, 56, 0.35);
+  border-color: #22c55e;
 }
 .hdr-search mat-icon {
   color: rgba(0, 0, 0, 0.54);

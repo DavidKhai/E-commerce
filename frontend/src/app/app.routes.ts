@@ -27,6 +27,11 @@ const customerChildren: Routes = [
     title: 'Product details',
   },
   {
+    path: 'showroom',
+    loadComponent: () => import('./features/showroom/showroom.component').then((m) => m.ShowroomComponent),
+    title: '3D Showroom',
+  },
+  {
     path: 'cart',
     loadComponent: () => import('./features/cart/cart.component').then((m) => m.CartComponent),
     canActivate: [authGuard],
